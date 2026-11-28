@@ -246,15 +246,15 @@ test("deployment defaults roleplay generation to high reasoning", async () => {
   assert.equal(config.vars?.ROLEPLAY_DEFAULT_REASONING_EFFORT, "high");
 });
 
-test("deployment starts roleplay on GLM 5.3 and keeps NanoGPT on the subscription", async () => {
+test("deployment starts roleplay on NanoGPT MiMo-V2.6-Pro and keeps NanoGPT on the subscription", async () => {
   const configUrl = new URL("../wrangler.jsonc", import.meta.url);
   const config = JSON.parse(await readFile(configUrl, "utf8"));
 
-  // Scored 2026-10-29 on OpenCode Go (3 multi-turn roleplays with planted card rules, 2 runs each):
-  // GLM 5.3 averaged 4.33 of 5 with no hard rule breaks, DeepSeek V4.1 Flash 3.25 (it broke a
-  // character rule and nearly confessed a secret) and MiMo-V2.6-Pro 2.83 (it wrote the user's
-  // lines). GLM 5.3 leads on every provider; DeepSeek follows it, and MiMo is last.
+  // The owner chose MiMo-V2.6-Pro on NanoGPT as the first choice on 2026-11-28. The rest keeps the
+  // 2026-10-29 order: GLM 5.3 on every provider, then DeepSeek, GLM-5.3-Flash and GLM-5.2, then
+  // MiMo on OpenCode Go and ClinePass.
   assert.deepEqual(config.vars?.ROLEPLAY_INTELLIGENCE_MODELS.split(","), [
+    "nanogpt:xiaomi/mimo-v2.6-pro",
     "opencode:glm-5.3",
     "cline-pass:cline-pass/glm-5.3",
     "nanogpt:z-ai/glm-5.3",
@@ -263,7 +263,6 @@ test("deployment starts roleplay on GLM 5.3 and keeps NanoGPT on the subscriptio
     "nanogpt:z-ai/glm-5.2",
     "cline-pass:cline-pass/glm-5.3-flash",
     "opencode:mimo-v2.6-pro",
-    "nanogpt:xiaomi/mimo-v2.6-pro",
     "cline-pass:cline-pass/mimo-v2.6-pro",
   ]);
   // The subscription-only key cannot pay for :fast, so NanoGPT requests stay on the subscription.
@@ -272,7 +271,7 @@ test("deployment starts roleplay on GLM 5.3 and keeps NanoGPT on the subscriptio
   assert.equal(config.vars?.NANOGPT_SPEED_ROUTING, "");
 });
 
-test("deployment offers no handoff now that GLM 5.3 leads", async () => {
+test("deployment offers no handoff while DeepSeek follows GLM 5.3", async () => {
   const configUrl = new URL("../wrangler.jsonc", import.meta.url);
   const config = JSON.parse(await readFile(configUrl, "utf8"));
 
