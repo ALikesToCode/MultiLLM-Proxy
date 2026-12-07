@@ -267,6 +267,9 @@ KIMI_CODE_API_KEY=your-kimi-code-key
 # ClinePass (Cline subscription; key from app.cline.bot Settings > API Keys)
 CLINE_API_KEY=your-cline-api-key
 
+# SPUR Compute (OpenAI-compatible, hosted in Canada; key from ai.spuric.com)
+SPUR_API_KEY=your-spur-api-key
+
 # LinkAPI (preferred key name)
 LINKAPI_KEY=your-linkapi-key
 
@@ -363,6 +366,11 @@ ClinePass models use their full Cline IDs, for example `cline-pass:cline-pass/gl
 on the unified API or `cline-pass/glm-5.3` on `/cline-pass/chat/completions`. Its
 catalog is Cline's public recommended-models list (the subscription and free
 models), so the models are listed even before `CLINE_API_KEY` is set; calls need it.
+
+SPUR Compute models use SPUR's own IDs: `spur:spur-glm-5-3` on the unified API, or
+`spur-glm-5-3` on `/spur/chat/completions` (the proxy sends `SPUR_API_KEY` to
+`https://ai.spuric.com/v1`). The catalog refresh reads SPUR's `/v1/models` list once the
+key is set; until then `spur-glm-5-3` is the only listed model.
 
 Each provider is accessible through their respective endpoints:
 

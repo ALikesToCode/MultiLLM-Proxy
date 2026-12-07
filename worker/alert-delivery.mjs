@@ -12,7 +12,7 @@ const WINDOW = /^(?:current|[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?)$/;
 const KINDS = new Set(["spend", "unknown_price", "provider_circuit", "pool_exhaustion", "provider_health"]);
 const PROVIDERS = new Set(["openai", "anthropic", "cerebras", "googleai", "xai", "groq", "together", "azure",
   "scaleway", "hyperbolic", "sambanova", "openrouter", "opencode", "mimo", "nanogpt", "navyai", "linkapi",
-  "aihubmix", "codex-easy", "kimi-code", "cline-pass", "palm", "nineteen", "chutes", "gemini", "gemma"]);
+  "aihubmix", "codex-easy", "kimi-code", "cline-pass", "spur", "palm", "nineteen", "chutes", "gemini", "gemma"]);
 const basisFor = kind => kind === "spend" ? "gateway_cost_estimate" : kind === "unknown_price" ? "unknown_price_coverage" : "observed_health";
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const fields = (value, names) => object(value) && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key));

@@ -77,6 +77,11 @@ PROVIDER_SPECS = (
         ),
     ),
     (
+        "spur",
+        "chat/completions",
+        ProviderCapabilities(supports_tools=True),
+    ),
+    (
         "gemini",
         "chat/completions",
         ProviderCapabilities(

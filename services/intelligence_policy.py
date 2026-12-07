@@ -52,6 +52,7 @@ CHAT_PROVIDERS = frozenset(
         *CODEX_EVERYWHERE_OPENAI_PROVIDERS,
         "kimi-code",
         "cline-pass",
+        "spur",
         "gemini",
         "groq",
         "opencode",

@@ -35,6 +35,12 @@ PROVIDER_LIMIT_DEFAULTS = {
         "MAX_OUTPUT_TOKENS": 131_072,
         "RATE_LIMIT_TPM": 1_200_000,
     },
+    # SPUR's GLM-5.3 takes 1M-token contexts.
+    "spur": {
+        "MAX_REQUEST_BYTES": 16 * 1024 * 1024,
+        "MAX_PROMPT_TOKENS": 1_048_576,
+        "MAX_OUTPUT_TOKENS": 131_072,
+    },
     "mimo": {
         "MAX_REQUEST_BYTES": 16 * 1024 * 1024,
         "MAX_PROMPT_TOKENS": 1_048_576,
