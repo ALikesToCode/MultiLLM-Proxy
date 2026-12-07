@@ -1,7 +1,9 @@
 """Several keys for one provider: use the first that is not resting, and rest refused ones.
 
 Codex Everywhere and Claude API pools accept a base key and numbered spares (`<BASE>`,
-`<BASE>_1`, `<BASE>_2`, ...). Each request uses the first key in that order that is not resting. A key
+`<BASE>_1`, `<BASE>_2`, ...). The Claude API pool also reads `ANTHROPIC_API_KEYS`, one secret that
+holds several keys separated by commas or whitespace, after the numbered spares; it adds keys
+without using a Worker binding per key. Each request uses the first key in that order that is not resting. A key
 the provider refuses (401, 402 or 403, which includes an empty balance) rests for five
 minutes and a rate-limited key (429) for one minute, so traffic moves to the next key and
 returns once the rest ends. State is process-local, including the per-key counters that
@@ -35,6 +37,11 @@ POOLED_KEY_ENVS = {
     "ce-image": "CODEX_EVERYWHERE_API_KEY_GPT_IMAGE",
     "anthropic": "ANTHROPIC_API_KEY",
 }
+# One secret holding several keys, for providers whose numbered spares would exceed the
+# Worker's binding limit. Slot names are `<NAME>[1]`, `<NAME>[2]`, ... in list order.
+POOLED_KEY_LIST_ENVS = {
+    "anthropic": "ANTHROPIC_API_KEYS",
+}
 
 
 def is_key_rejection(status: int | None) -> bool:
@@ -53,7 +60,8 @@ class CredentialPool:
 
     @staticmethod
     def named_keys(provider: str, environ: Mapping[str, str] | None = None) -> list[tuple[str, str]]:
-        """(environment variable, key) pairs: the base name first, then _1, _2, ... ascending."""
+        """(environment variable, key) pairs: the base name first, then _1, _2, ... ascending,
+        then each entry of the provider's key-list variable as `<NAME>[n]`."""
         base = POOLED_KEY_ENVS.get(provider)
         if base is None:
             return []
@@ -64,9 +72,16 @@ class CredentialPool:
             for name in source
             if (match := numbered.fullmatch(name))
         )
+        candidates = [(name, source.get(name)) for name in (base, *(name for _, name in spares))]
+        if list_name := POOLED_KEY_LIST_ENVS.get(provider):
+            entries = re.split(r"[\s,]+", source.get(list_name) or "")
+            candidates.extend(
+                (f"{list_name}[{index}]", entry)
+                for index, entry in enumerate((entry for entry in entries if entry), start=1)
+            )
         named: list[tuple[str, str]] = []
-        for name in (base, *(name for _, name in spares)):
-            key = usable_credential(source.get(name), name)
+        for name, value in candidates:
+            key = usable_credential(value, name)
             if key and key.strip() not in {known for _, known in named}:
                 named.append((name, key.strip()))
         return named

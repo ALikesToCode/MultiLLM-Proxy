@@ -162,22 +162,26 @@ usual safe-fallback statuses advance to the next entry. Set
 `provider:model` entries to replace the list. ClinePass uses `CLINE_API_KEY`
 and Cline's `reasoning.effort` field, up to `xhigh`.
 
-Production sets it (`wrangler.jsonc`, 2026-10-29) to GLM-5.3 on OpenCode Go, ClinePass
-and NanoGPT, then DeepSeek V4.1 Flash on OpenCode Go, then GLM-5.3-Flash and GLM-5.2 on
-NanoGPT and GLM-5.3-Flash on ClinePass, then MiMo-V2.6-Pro on OpenCode Go, NanoGPT and
-ClinePass. GLM-5.3 is the recommended model for `roleplay:auto`.
+Production sets it (`wrangler.jsonc`, 2026-11-28) to MiMo-V2.6-Pro on NanoGPT
+(`xiaomi/mimo-v2.6-pro`), then GLM-5.3 on OpenCode Go, ClinePass and NanoGPT, then
+DeepSeek V4.1 Flash on OpenCode Go, then GLM-5.3-Flash and GLM-5.2 on NanoGPT and
+GLM-5.3-Flash on ClinePass, then MiMo-V2.6-Pro on OpenCode Go and ClinePass. MiMo on
+NanoGPT is the owner's first choice for `roleplay:auto` since 2026-11-28. On that day a
+streamed in-character turn at `high` reasoning gave its first words in 4.5 s and finished
+in 5.9 s through the gateway.
 
-The order follows a test on 2026-10-29: three multi-turn roleplays with planted card
-rules (a heist whose characters each have a fixed rule, a secret that must stay hidden
-until proof is shown, and an out-of-character time skip with a status block to update),
-two runs each on OpenCode Go, every reply read and scored out of 5. GLM-5.3 averaged 4.33
-with no hard rule breaks and took 21 to 41 s a reply. DeepSeek V4.1 Flash, which led the
-chain from 2026-10-25, averaged 3.25: it answered in 6 to 10 s but reasoned far less
-(0.7k to 3k characters against GLM-5.3's 11k to 30k), broke a character rule and came
-close to confessing the secret. GLM-5.3-Flash averaged 3.92 with three hard rule breaks,
-and MiMo-V2.6-Pro 2.83: among other faults it wrote a line for the user, so it is last.
-Kimi K3.1 Pro scored highest (4.67) but took 72 to 143 s a reply and is not in the chain.
-One reader scored two runs per scenario, so the sample is small.
+Everything after the first entry follows a test on 2026-10-29: three multi-turn roleplays
+with planted card rules (a heist whose characters each have a fixed rule, a secret that
+must stay hidden until proof is shown, and an out-of-character time skip with a status
+block to update), two runs each on OpenCode Go, every reply read and scored out of 5.
+GLM-5.3 averaged 4.33 with no hard rule breaks and took 21 to 41 s a reply. DeepSeek V4.1
+Flash, which led the chain from 2026-10-25, averaged 3.25: it answered in 6 to 10 s but
+reasoned far less (0.7k to 3k characters against GLM-5.3's 11k to 30k), broke a character
+rule and came close to confessing the secret. GLM-5.3-Flash averaged 3.92 with three hard
+rule breaks, and MiMo-V2.6-Pro 2.83: among other faults it wrote a line for the user, so
+it was last until 2026-11-28. Kimi K3.1 Pro scored highest (4.67) but took 72 to 143 s a
+reply and is not in the chain. One reader scored two runs per scenario, so the sample is
+small.
 
 The cost is OpenCode Go usage. In a test on 2026-10-25 a GLM-5.3 turn used about 30
 times as much of the Go allowance as a DeepSeek V4.1 Flash turn, so leading with GLM-5.3
@@ -187,8 +191,8 @@ to DeepSeek V4.1 Flash. On 2026-10-29 only OpenCode Go answered: ClinePass retur
 `ENTITLEMENT_ERROR` for every model and NanoGPT returned 429 `model_cooldown`. Both
 statuses advance to the next entry and pause that entry for the session (5 minutes after a
 403, 1 minute after a 429). When it works, ClinePass GLM-5.3 gives its first words in about
-4 s; MiMo on NanoGPT took 59 s, and 152 s on an adult turn, so a turn that falls back to it
-is slow. NavyAI's free plan was refusing every request, so it is left out.
+4 s. MiMo on NanoGPT took 59 s in October 2026, and 152 s on an adult turn; on 2026-11-28 it
+took 5.9 s. NavyAI's free plan was refusing every request, so it is left out.
 
 With `ROLEPLAY_AUTO_ROUTE=intelligence`, plain `roleplay:auto` turns (and requests
 without a roleplay model) use the same chain. Turns that set `routing.mode` or

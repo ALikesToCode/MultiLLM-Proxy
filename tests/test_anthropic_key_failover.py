@@ -118,6 +118,18 @@ def test_the_base_key_comes_first_and_x_api_key_results_rest_it(pool):
     assert AuthService.get_api_key("anthropic") == "key-b"
 
 
+def test_the_key_list_secret_adds_keys_after_the_numbered_spares(pool, monkeypatch):
+    from services.auth_service import AuthService
+
+    monkeypatch.setenv("ANTHROPIC_API_KEYS", " key-c,\nkey-a , key-d,,your-anthropic-key ")
+    assert AuthService.get_api_keys("anthropic") == ["key-a", "key-b", "key-c", "key-d"]
+    assert [row["slot"] for row in pool.slots("anthropic")] == [
+        "ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY_1", "ANTHROPIC_API_KEYS[1]", "ANTHROPIC_API_KEYS[3]"]
+    for key in ("key-a", "key-b", "key-c"):
+        pool.record_headers("anthropic", {"X-Api-Key": key}, 401)
+    assert AuthService.get_api_key("anthropic") == "key-d"
+
+
 @pytest.mark.parametrize("production_flags", [False, True])
 def test_dispatch_rests_a_key_whose_account_ran_out_of_credit(pool, monkeypatch, production_flags):
     from services.auth_service import AuthService

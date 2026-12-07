@@ -657,7 +657,7 @@
   "services/credential_pool.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "4620e65913f7ef29aa514bc92251bc88f74f09082de9b73f1759409efec43f6d"
+    "sha256": "c66c220f8ab646726af3c71b1575e872359c6bc63a74bd63d4d699c3d68e83bb"
   },
   "services/credits_admission.py": {
     "kind": "non-provider",
@@ -1587,7 +1587,7 @@
   "worker/container-env.mjs": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "44b80ae15dc92596588b2cde34c956835b9d696df28fcea3eb48479121e91d03"
+    "sha256": "189f52504dd9a0c5270aeaa803e2608936c2050e1d5c4566ab2bcbd60a4cf07e"
   },
   "worker/context-canary.mjs": {
     "kind": "non-provider",
