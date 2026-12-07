@@ -24,6 +24,7 @@ const endpoints = [
     ]],
     ['Xiaomi MiMo', '/mimo/chat/completions'],
     ['ClinePass', '/cline-pass/chat/completions'],
+    ['SPUR Compute', ['/spur/chat/completions', '/spur/models']],
     ['NanoGPT', [
         '/nanogpt/v1/chat/completions',
         '/nanogpt/v1/messages',

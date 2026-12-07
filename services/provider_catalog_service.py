@@ -72,6 +72,7 @@ PROVIDER_CATALOG_SPECS = {
     "cline-pass": ProviderCatalogSpec(
         CLINE_RECOMMENDED_MODELS_PATH, f"/cline-pass/{CLINE_RECOMMENDED_MODELS_PATH}"
     ),
+    "spur": ProviderCatalogSpec("models", "/spur/models"),
     "groq": ProviderCatalogSpec("openai/v1/models", "/groq/openai/v1/models"),
     "opencode": ProviderCatalogSpec("models", "/opencode/v1/models"),
     "nanogpt": ProviderCatalogSpec("v1/models", "/nanogpt/v1/models"),
