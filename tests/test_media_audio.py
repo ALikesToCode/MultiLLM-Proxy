@@ -266,6 +266,50 @@ class MediaAudioRouteTest(UnifiedApiTestCase):
             self.assertEqual([call.kwargs["headers"]["Authorization"] for call in make_request.call_args_list],
                              ["Bearer grant-test-key", "Bearer openai-test-key"])
 
+    def test_smallest_speech_leads_auto_tts_with_its_own_body(self):
+        with patch.dict(KEYS, {"smallest": "smallest-test-key"}):
+            response, make_request = self.post("/v1/audio/speech", [upstream(200, SAMPLES, "application/octet-stream")],
+                                               json={"input": "नमस्ते, the build finished.", "voice": "coral",
+                                                     "instructions": "Cheerful", "speed": 3, "response_format": "pcm"})
+            self.assertEqual((response.status_code, response.data, response.mimetype), (200, SAMPLES, "audio/pcm"))
+            self.assertEqual(response.headers["X-MultiLLM-Auto-Selected-Model"], "smallest:lightning_v3.1_pro")
+            forwarded = make_request.call_args.kwargs
+            self.assertEqual(forwarded["url"], "https://api.smallest.ai/waves/v1/tts")
+            self.assertEqual(forwarded["headers"]["Authorization"], "Bearer smallest-test-key")
+            self.assertEqual(json.loads(forwarded["data"]), {
+                "text": "नमस्ते, the build finished.", "voice_id": "meher", "model": "lightning_v3.1_pro",
+                "sample_rate": 24000, "output_format": "pcm", "language": "auto", "speed": 2.0})
+
+            response, make_request = self.post("/v1/audio/speech", [upstream(200, b"ID3mp3", "audio/mpeg")], json={
+                "model": "smallest:lightning_v3.1_pro", "input": "Hello", "voice": "tabitha"})
+            self.assertEqual((response.data, response.mimetype), (b"ID3mp3", "audio/mpeg"))
+            body = json.loads(make_request.call_args.kwargs["data"])
+            self.assertEqual((body["voice_id"], body["output_format"]), ("tabitha", "mp3"))
+            self.assertNotIn("speed", body)
+
+    def test_smallest_refusals_and_unservable_requests_move_on_before_any_charge(self):
+        with patch.dict(KEYS, {"smallest": "smallest-test-key"}):
+            refused = upstream(401, {"error": "unauthorized"})
+            response, make_request = self.post("/v1/audio/speech", [refused, upstream(200, gemini_audio_reply())],
+                                               json={"input": "Hello", "response_format": "wav"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["X-MultiLLM-Auto-Selected-Model"], "gemini:gemini-3.8-flash-lite-tts")
+            self.assertEqual(make_request.call_args_list[0].kwargs["url"], "https://api.smallest.ai/waves/v1/tts")
+
+            response, make_request = self.post("/v1/audio/speech", [upstream(500, {"error": "boom"})],
+                                               json={"input": "Hello"})
+            self.assertEqual((response.status_code, make_request.call_count), (500, 1))
+
+            response, make_request = self.post("/v1/audio/speech", [upstream(200, b"opus-audio", "audio/ogg")],
+                                               json={"input": "Hello", "response_format": "opus"})
+            self.assertEqual(make_request.call_args.kwargs["url"], "https://api.openai.com/v1/audio/speech")
+            self.assertEqual(make_request.call_count, 1, "smallest.ai returns no opus, so it is skipped unasked")
+            for path, body in (("/v1/audio/speech", {"model": "smallest:lightning_v2", "input": "Hello"}),
+                               ("/v1/embeddings", {"model": "smallest:lightning_v3.1_pro", "input": "Hello"})):
+                response, make_request = self.post(path, [], json=body)
+                self.assertEqual(response.status_code, 400, body)
+                make_request.assert_not_called()
+
     def test_the_intelligence_policy_keeps_its_principals_and_pinned_models(self):
         IntelligenceStore.seed(policy(media={"embeddings": {
             "candidate": candidate("openai:embed", capabilities=[]), "dimensions": 3, "max_input_bytes": 4096,

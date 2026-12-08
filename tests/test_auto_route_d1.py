@@ -68,7 +68,7 @@ def test_reads_are_cached_and_an_outage_keeps_the_last_stored_routes(routes):
     assert AutoRouteService.get_route("auto:image-test") is None
 
 
-def test_stored_audio_routes_holding_the_earlier_defaults_follow_the_gemini_defaults(routes):
+def test_stored_audio_routes_holding_the_earlier_defaults_follow_the_current_defaults(routes):
     earlier = {"auto:tts": ["openai:gpt-4o-mini-tts", "cloudflare:@cf/deepgram/aura-2-en"],
                "auto:stt": ["openai:gpt-4o-mini-transcribe", "nanogpt:gpt-4o-mini-transcribe",
                             "together:openai/whisper-large-v3", "cloudflare:@cf/openai/whisper-large-v3-turbo"]}
@@ -76,13 +76,21 @@ def test_stored_audio_routes_holding_the_earlier_defaults_follow_the_gemini_defa
         routes.rows[route_id] = {"candidates": candidates, "updated_at": "2026-09-30T00:00:00+00:00"}
     routes.rows["auto:tts-narration"] = {"candidates": ["openai:gpt-4o-mini-tts"], "updated_at": "2026-10-03T00:00:00+00:00"}
     auto_route_d1.reset_cache()
-    assert AutoRouteService.get_route("auto:tts").candidates[:2] == ("gemini:gemini-3.8-flash-lite-tts",
+    assert AutoRouteService.get_route("auto:tts").candidates[:3] == ("smallest:lightning_v3.1_pro",
+                                                                      "gemini:gemini-3.8-flash-lite-tts",
                                                                       "gemini:gemini-3.8-flash-tts")
     assert AutoRouteService.get_route("auto:stt").candidates[0] == "gemini:gemini-3.5-transcribe"
     assert AutoRouteService.get_route("auto:tts-narration").candidates == ("openai:gpt-4o-mini-tts",), \
         "an operator's own order is kept"
 
+    gemini_first = ["gemini:gemini-3.8-flash-lite-tts", "gemini:gemini-3.8-flash-tts", "openai:gpt-4o-mini-tts",
+                    "cloudflare:@cf/deepgram/aura-2-en"]
+    routes.rows["auto:tts"] = {"candidates": gemini_first, "updated_at": "2026-11-01T00:00:00+00:00"}
+    routes.rows["auto:tts-narration"] = {"candidates": ["gemini:gemini-3.8-flash-tts", "gemini:gemini-3.8-flash-lite-tts",
+                                                        "openai:gpt-4o-mini-tts"], "updated_at": "2026-11-01T00:00:00+00:00"}
     routes.rows["auto:embed"] = {"candidates": ["openai:text-embedding-3-small", "nanogpt:text-embedding-3-small"],
                                  "updated_at": "2026-11-01T00:00:00+00:00"}
     auto_route_d1.reset_cache()
+    assert AutoRouteService.get_route("auto:tts").candidates[0] == "smallest:lightning_v3.1_pro"
+    assert AutoRouteService.get_route("auto:tts-narration").candidates[2] == "smallest:lightning_v3.1_pro"
     assert AutoRouteService.get_route("auto:embed").candidates[0] == "openai-grant:text-embedding-3-small"

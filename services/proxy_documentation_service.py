@@ -39,6 +39,7 @@ PROVIDER_DISPLAY_NAMES = {
     "opencode": "OpenCode Go",
     "openai-grant": "OpenAI (grant key)",
     "openrouter": "OpenRouter",
+    "smallest": "smallest.ai",
     "palm": "PaLM",
     "sambanova": "SambaNova",
     "spur": "SPUR Compute",

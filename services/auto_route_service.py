@@ -85,10 +85,12 @@ DEFAULT_AUTO_ROUTES = {
         "openai:omni-moderation-latest",
         "navyai:omni-moderation-latest",
     ),
-    # Speech and transcription run on Gemini first (Google AI credits): 3.8 Flash-Lite TTS
-    # is the fast default, 3.8 Flash TTS the high-fidelity narrator, and 3.5 Transcribe
-    # detects 85+ languages. Aura speaks English only and is skipped for other scripts.
+    # Speech runs on smallest.ai first (grant voice credits, about 0.6 s a clip, 31
+    # languages), then on Gemini (Google AI credits): 3.8 Flash-Lite TTS is the fast
+    # default, 3.8 Flash TTS the high-fidelity narrator, and 3.5 Transcribe detects 85+
+    # languages. Aura speaks English only and is skipped for other scripts.
     "auto:tts": (
+        "smallest:lightning_v3.1_pro",
         "gemini:gemini-3.8-flash-lite-tts",
         "gemini:gemini-3.8-flash-tts",
         "openai:gpt-4o-mini-tts",
@@ -97,6 +99,7 @@ DEFAULT_AUTO_ROUTES = {
     "auto:tts-narration": (
         "gemini:gemini-3.8-flash-tts",
         "gemini:gemini-3.8-flash-lite-tts",
+        "smallest:lightning_v3.1_pro",
         "openai:gpt-4o-mini-tts",
     ),
     "auto:stt": (
@@ -247,6 +250,19 @@ LEGACY_DEFAULT_AUTO_ROUTES = {
         (
             "openai:gpt-4o-mini-tts",
             "cloudflare:@cf/deepgram/aura-2-en",
+        ),
+        (
+            "gemini:gemini-3.8-flash-lite-tts",
+            "gemini:gemini-3.8-flash-tts",
+            "openai:gpt-4o-mini-tts",
+            "cloudflare:@cf/deepgram/aura-2-en",
+        ),
+    ),
+    "auto:tts-narration": (
+        (
+            "gemini:gemini-3.8-flash-tts",
+            "gemini:gemini-3.8-flash-lite-tts",
+            "openai:gpt-4o-mini-tts",
         ),
     ),
     "auto:stt": (

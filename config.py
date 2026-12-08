@@ -14,6 +14,7 @@ from providers.image_relays import image_relay_base_urls
 from providers.local_inference import local_inference_base_urls
 from providers.nanogpt import nanogpt_text_base_url
 from providers.openai_grant import OPENAI_GRANT_API_BASE_URL
+from providers.smallest import SMALLEST_API_BASE_URL
 from providers.spur import SPUR_API_BASE_URL
 
 
@@ -182,6 +183,7 @@ class Config:
     API_BASE_URLS = {
         'openai': 'https://api.openai.com',
         'openai-grant': OPENAI_GRANT_API_BASE_URL,
+        'smallest': SMALLEST_API_BASE_URL,
         'anthropic': 'https://api.anthropic.com',
         'cerebras': 'https://api.cerebras.ai',
         'googleai': f'https://{ENDPOINT}/v1/projects/{PROJECT_ID}/locations/{LOCATION}/endpoints/openapi',
@@ -226,6 +228,7 @@ class Config:
     API_TIMEOUTS = {
         'openai': (5, 60),
         'openai-grant': (5, 60),
+        'smallest': (5, 120),
         'anthropic': (5, 600),
         'cerebras': (5, 60),
         'googleai': (10, 120),  # Google AI can be slow to respond
@@ -264,6 +267,7 @@ class Config:
     API_RETRIES = {
         'openai': {'max_retries': 3, 'backoff_factor': 1},
         'openai-grant': {'max_retries': 3, 'backoff_factor': 1},
+        'smallest': {'max_retries': 3, 'backoff_factor': 1},
         'cerebras': {'max_retries': 3, 'backoff_factor': 1},
         'googleai': {'max_retries': 5, 'backoff_factor': 2},  # More retries for Google AI
         'xai': {'max_retries': 3, 'backoff_factor': 1},

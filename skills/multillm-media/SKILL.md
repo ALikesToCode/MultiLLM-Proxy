@@ -23,8 +23,8 @@ the provider probe.
 | `auto:image-edit` | Editing images (the default on `/v1/images/edits`) | The newest GPT Image models via GGUU, then via Codex Everywhere, AIHubMix's free GPT Image 2 |
 | `auto:video` | Video clips | Veo 3.1 (Gemini API), Grok Imagine Video 1.5, Veo 3.1 on Cloudflare AI, Sora 2 Pro, Sora 2 |
 | `auto:embed` | Embeddings | `text-embedding-3-small` from the OpenAI grant key, the paid OpenAI key, then NanoGPT (one model, so vectors stay comparable) |
-| `auto:tts` | Speech | Gemini 3.8 Flash-Lite TTS and 3.8 Flash TTS, OpenAI `gpt-4o-mini-tts`, then Workers AI Aura (English only) |
-| `auto:tts-narration` | Voice-overs (the default on `/v1/audio/narration`) | Gemini 3.8 Flash TTS, 3.8 Flash-Lite TTS, OpenAI `gpt-4o-mini-tts` |
+| `auto:tts` | Speech | smallest.ai Lightning v3.1 Pro (mp3, wav or pcm), Gemini 3.8 Flash-Lite TTS and 3.8 Flash TTS, OpenAI `gpt-4o-mini-tts`, then Workers AI Aura (English only) |
+| `auto:tts-narration` | Voice-overs (the default on `/v1/audio/narration`) | Gemini 3.8 Flash TTS, 3.8 Flash-Lite TTS, smallest.ai Lightning v3.1 Pro, OpenAI `gpt-4o-mini-tts` |
 | `auto:stt` | Transcription | Gemini 3.5 Transcribe, OpenAI `gpt-4o-mini-transcribe`, NanoGPT, Together Whisper, Workers AI Whisper |
 
 Use `provider:model` (for example `gguu:gpt-image-2.5-flare` or

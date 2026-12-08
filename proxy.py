@@ -60,6 +60,21 @@ PROVIDER_DETAILS = {
         },
         'default_model': 'gpt-5-nano'
     },
+    'smallest': {
+        'description': 'smallest.ai Waves text-to-speech (Lightning v3.1 Pro, 31 languages) on the unified speech endpoint; first on auto:tts (SMALLEST_API_KEY)',
+        'endpoints': [
+            {
+                'url': '/v1/audio/speech',
+                'curl': 'curl -X POST "$PROXY_BASE_URL/v1/audio/speech" -H "Authorization: Bearer $ADMIN_API_KEY" -H "Content-Type: application/json" -d "{\\"model\\": \\"smallest:lightning_v3.1_pro\\", \\"input\\": \\"Hello!\\", \\"voice\\": \\"meher\\"}" --output speech.mp3'
+            }
+        ],
+        'supported_features': {
+            'streaming': False,
+            'function_calling': False,
+            'model_discovery': False
+        },
+        'default_model': 'lightning_v3.1_pro'
+    },
     'cerebras': {
         'description': 'Cerebras AI models for text generation and chat',
         'endpoints': [

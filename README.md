@@ -272,6 +272,9 @@ CLINE_API_KEY=your-cline-api-key
 # SPUR Compute (OpenAI-compatible, hosted in Canada; key from ai.spuric.com)
 SPUR_API_KEY=your-spur-api-key
 
+# smallest.ai Waves text-to-speech (first on auto:tts; key from app.smallest.ai)
+SMALLEST_API_KEY=your-smallest-api-key
+
 # LinkAPI (preferred key name)
 LINKAPI_KEY=your-linkapi-key
 

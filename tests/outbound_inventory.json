@@ -12,7 +12,7 @@
   "config.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "fd3c647f78bb330973cf7d015717e9a590568f71e790248acbb5e9f4bfe7f198"
+    "sha256": "a1c2df971be1fc041b4be7e0ad763f117f8a46d26baa16cfc60b62cee486bb1d"
   },
   "env_loader.py": {
     "kind": "non-provider",
@@ -119,6 +119,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "15e721d4c118c9fa37a89a03c9be1938708e4400d427850ba6a1464b9e460bed"
   },
+  "providers/smallest.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "7a0f73a177e3d1b5a1eded6d0e73cf9909925ee02ede13bb89ac247e9eff368d"
+  },
   "providers/spur.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -127,7 +132,7 @@
   "proxy.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "8b9e7077c9b4db773ecb754e2380313eaf851f10d3d7efb5d51d88e0d3f1ec23"
+    "sha256": "e40451868074e56071962b07ad8f650d5e55d395ba40a6fdb2541a343e627c79"
   },
   "request_validation.py": {
     "kind": "non-provider",
@@ -297,7 +302,7 @@
   "routes/media_audio.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "52866e2b60191823fdf14a306346be7e032de3fde1c2ecd33a7a06fe479634cc"
+    "sha256": "5222c91b6a9b4fd9b068ecc2a9042c38ffcb5951b36b5d850461160b84cb6638"
   },
   "routes/media_batches.py": {
     "kind": "non-provider",
@@ -507,7 +512,7 @@
   "services/auth_service.py": {
     "kind": "non-provider",
     "reason": "OAuth credential refresh authenticates the operator; provider generation is separately admitted.",
-    "sha256": "6ffe3486f5fa8594bbbb0af7ac844e0f63804b105ff344c1bf768d93c5f9201e"
+    "sha256": "69518404962d33241ac211d54a01cbddabc16e0b10f30874b55b8c06f520e0ef"
   },
   "services/auto_route_d1.py": {
     "kind": "non-provider",
@@ -517,7 +522,7 @@
   "services/auto_route_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "fa36c80cce2f2c54b6cfe59c182e9d13a1e8a1acbc750873a238817a12488500"
+    "sha256": "d9528e27e72787da1cb656bddb68c85e705c31e57c1b25956db60c68bb953a7f"
   },
   "services/bandit_recommendations.py": {
     "kind": "non-provider",
@@ -947,7 +952,7 @@
   "services/media_catalog.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "06128153e70cfcdda04739cf7ef6b33ea15ef473dd5a21de90a0a9474181d468"
+    "sha256": "81ba482c86cfc8dbf833fac5614e35880977ff8df8d927dc780cd68fe4cb1145"
   },
   "services/media_jobs.py": {
     "kind": "internal",
@@ -1227,7 +1232,7 @@
   "services/proxy_documentation_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "e95e938bb499f76b8d37ee457830b48d6660c05223c9800dbba9f3dcfee7f0f3"
+    "sha256": "40cd0638d5f01399c00ce3fb454192d1c6f11e426729be0e51c67e467b9230eb"
   },
   "services/proxy_service.py": {
     "kind": "guarded",
@@ -1542,7 +1547,7 @@
   "worker/alert-delivery.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "8c1c00bb05796ea37332215d609fb28dd606dfbe45523a3bf116ecc1e866b447"
+    "sha256": "434fc07426f6a2fc8b84118c9d17ccaae50141b626d11a715e6ed40bd9ab2ca9"
   },
   "worker/api-paths.mjs": {
     "kind": "non-provider",
@@ -1597,7 +1602,7 @@
   "worker/container-env.mjs": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "03144e485cb78f1e8003ed1cbddd0d490fb37cba463961814869b98f4dfbe318"
+    "sha256": "60f32a075fc280130a13e0840d054c6c2f8df03b0901305929e78fe8180746c9"
   },
   "worker/context-canary.mjs": {
     "kind": "non-provider",
