@@ -3,7 +3,8 @@
 `/v1/embeddings`, `/v1/audio/speech` and `/v1/audio/transcriptions` run on `auto:embed`,
 `auto:tts` and `auto:stt` (the defaults when `model` is omitted) or on an explicit
 `provider:model`. Gemini speech and transcription use its native API
-(services/gemini_audio.py); everything else is OpenAI-compatible. These calls are
+(services/gemini_audio.py) and smallest.ai speech its Waves API (providers/smallest.py);
+everything else is OpenAI-compatible. These calls are
 cheap but billable, so a route moves on only after a definite refusal: a 4xx the
 provider sends before doing any work, a locally open circuit, or a connection that
 never opened. A timeout, a dropped connection or a 5xx
@@ -22,6 +23,7 @@ import requests
 from flask import Response, request
 
 from error_handlers import APIError
+from providers import smallest
 from providers.registry import get_adapter
 from route_helpers import stream_upstream_response
 from routes.auto_routes import AutoRouteCandidateUnavailable, dispatch_auto_route
@@ -55,12 +57,13 @@ class Operation:
 
 OPERATIONS = {
     "embeddings": Operation("embeddings", "auto:embed", "v1/embeddings",
-                            frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare"}),
+                            frozenset({"openai", "openai-grant", "nanogpt", "navyai", "together", "gemini",
+                                       "cloudflare"}),
                             frozenset({"@cf/baai/bge-m3", "@cf/baai/bge-large-en-v1.5", "@cf/baai/bge-base-en-v1.5"}),
                             (5, 120)),
     # Voicing 4,096 characters can take Gemini several minutes.
     "speech": Operation("speech", "auto:tts", "v1/audio/speech",
-                        frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare"}),
+                        frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare", "smallest"}),
                         frozenset({"@cf/deepgram/aura-2-en"}), (5, 300)),
     "transcriptions": Operation("transcriptions", "auto:stt", "v1/audio/transcriptions",
                                 frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare"}),
@@ -193,7 +196,12 @@ def validate_media_candidate(app, auth_service_cls, media: MediaRequest, candida
             raise APIError(f"{candidate} returns only {', '.join(gemini_audio.speech_formats())} audio", status_code=400)
         if operation.name == "transcriptions" and len(media.audio) > gemini_audio.MAX_INLINE_AUDIO_BYTES:
             raise APIError(f"{candidate} accepts at most 14 MiB of audio", status_code=413)
-    if get_adapter(provider, app.config["API_BASE_URLS"]) is None:
+    if provider == "smallest":
+        if provider_model not in smallest.SPEECH_MODELS:
+            raise APIError(f"{candidate} does not serve {operation.name}", status_code=400)
+        if media.fields["response_format"] not in smallest.SPEECH_FORMATS:
+            raise APIError(f"{candidate} returns only {', '.join(smallest.SPEECH_FORMATS)} audio", status_code=400)
+    elif get_adapter(provider, app.config["API_BASE_URLS"]) is None:
         raise APIError(f"Unsupported provider: {provider}", status_code=400)
     keys = auth_service_cls.get_api_keys(provider) if provider == "nanogpt" else [auth_service_cls.get_api_key(provider)]
     if not any(keys):
@@ -241,6 +249,10 @@ def dispatch_media_candidate(app, auth_service_cls, metrics_service_cls, proxy_s
             payload = (gemini_audio.speech_body(media.fields) if media.operation.name == "speech"
                        else gemini_audio.transcription_body(media.fields, media.audio, media.filename))
             body, content_type = json.dumps(payload, separators=(",", ":")).encode("utf-8"), "application/json"
+        elif provider == "smallest":
+            path = smallest.SPEECH_PATH
+            body = json.dumps(smallest.speech_body(media.fields, provider_model), separators=(",", ":")).encode("utf-8")
+            content_type = "application/json"
         else:
             body, content_type = _body(media, provider_model)
             path = _UPSTREAM_PATHS.get((provider, media.operation.name), media.operation.path)
@@ -269,6 +281,9 @@ def dispatch_media_candidate(app, auth_service_cls, metrics_service_cls, proxy_s
             failure = getattr(upstream, "multillm_transport_failure", None)
             if failure:
                 downstream.headers[TRANSPORT_FAILURE_HEADER] = failure
+            if provider == "smallest" and status == 200:
+                # Waves labels PCM application/octet-stream; name the format that was asked for.
+                downstream.headers["Content-Type"] = smallest.CONTENT_TYPES[media.fields["response_format"]]
         return _add_credential_attempt_headers(downstream, provider, attempts)
     except APIError as error:
         status = error.status_code
