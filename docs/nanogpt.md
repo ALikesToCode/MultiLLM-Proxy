@@ -60,6 +60,20 @@ while persisting only the successful key identifier, never the secret.
 normal key order without removing any fallback. Index `0` covers the
 unnumbered `NANOGPT_API_KEY` and `NANO_GPT_KEY` aliases.
 
+## Replace a NanoGPT key
+
+1. Issue a new key in NanoGPT for the same account and billing mode. Check the
+   new key against the authenticated model catalog for that mode before rollout.
+2. Update the secret in the slot being replaced. The primary slot is
+   `NANOGPT_API_KEY`; numbered keys use `NANOGPT_API_KEY_N`. If the retired
+   credential is also configured under a compatibility alias, update that
+   reference too. On Cloudflare, use the
+   [Worker secret setup](deployment-cloudflare.md#required-secrets). For local
+   deployments, update the runtime secret and restart the proxy.
+3. Confirm the replacement is in use before revoking the old key in NanoGPT.
+   A successful pooled request may have used a fallback key. Record only the
+   affected slot and verification result in the rotation handoff.
+
 ## Subscription-only text mode
 
 `NANOGPT_BILLING_MODE=subscription` is the default for unified Chat, the
