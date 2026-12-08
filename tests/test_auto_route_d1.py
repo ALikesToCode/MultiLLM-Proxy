@@ -81,3 +81,8 @@ def test_stored_audio_routes_holding_the_earlier_defaults_follow_the_gemini_defa
     assert AutoRouteService.get_route("auto:stt").candidates[0] == "gemini:gemini-3.5-transcribe"
     assert AutoRouteService.get_route("auto:tts-narration").candidates == ("openai:gpt-4o-mini-tts",), \
         "an operator's own order is kept"
+
+    routes.rows["auto:embed"] = {"candidates": ["openai:text-embedding-3-small", "nanogpt:text-embedding-3-small"],
+                                 "updated_at": "2026-11-01T00:00:00+00:00"}
+    auto_route_d1.reset_cache()
+    assert AutoRouteService.get_route("auto:embed").candidates[0] == "openai-grant:text-embedding-3-small"

@@ -610,6 +610,7 @@ class AuthService:
 
         providers = [
             "openai",
+            "openai-grant",
             "cerebras",
             "xai",
             "groq",

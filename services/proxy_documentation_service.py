@@ -37,6 +37,7 @@ PROVIDER_DISPLAY_NAMES = {
     "nineteen": "Nineteen AI",
     "openai": "OpenAI",
     "opencode": "OpenCode Go",
+    "openai-grant": "OpenAI (grant key)",
     "openrouter": "OpenRouter",
     "palm": "PaLM",
     "sambanova": "SambaNova",

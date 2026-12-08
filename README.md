@@ -198,6 +198,8 @@ JWT_SECRET=your-jwt-secret-key
 ```env
 # OpenAI
 OPENAI_API_KEY=your-openai-api-key
+# Optional second OpenAI key limited to gpt-5-nano and two embedding models (provider openai-grant)
+OPENAI_GRANT_API_KEY=your-openai-grant-api-key
 
 # Anthropic
 ANTHROPIC_API_KEY=your-anthropic-api-key

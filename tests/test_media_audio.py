@@ -249,6 +249,23 @@ class MediaAudioRouteTest(UnifiedApiTestCase):
             self.assertEqual(response.status_code, 400)
             make_request.assert_not_called()
 
+    def test_the_openai_grant_key_leads_auto_embed_and_hands_over_on_a_refusal(self):
+        with patch.dict(KEYS, {"openai-grant": "grant-test-key"}):
+            response, make_request = self.post("/v1/embeddings", [upstream(200, VECTORS)], json={"input": "hello"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["X-MultiLLM-Auto-Selected-Model"], "openai-grant:text-embedding-3-small")
+            forwarded = make_request.call_args.kwargs
+            self.assertEqual(forwarded["url"], "https://api.openai.com/v1/embeddings")
+            self.assertEqual(forwarded["headers"]["Authorization"], "Bearer grant-test-key")
+            self.assertEqual(json.loads(forwarded["data"]), {"input": "hello", "model": "text-embedding-3-small"})
+
+            spent = upstream(429, {"error": {"message": "quota exceeded", "code": "insufficient_quota"}})
+            response, make_request = self.post("/v1/embeddings", [spent, upstream(200, VECTORS)], json={"input": "hello"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["X-MultiLLM-Auto-Selected-Model"], "openai:text-embedding-3-small")
+            self.assertEqual([call.kwargs["headers"]["Authorization"] for call in make_request.call_args_list],
+                             ["Bearer grant-test-key", "Bearer openai-test-key"])
+
     def test_the_intelligence_policy_keeps_its_principals_and_pinned_models(self):
         IntelligenceStore.seed(policy(media={"embeddings": {
             "candidate": candidate("openai:embed", capabilities=[]), "dimensions": 3, "max_input_bytes": 4096,

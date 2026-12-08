@@ -1,6 +1,7 @@
 // Provider endpoints configuration
 const endpoints = [
     ['OpenAI', '/openai/v1/chat/completions'],
+    ['OpenAI (grant key)', ['/openai-grant/v1/chat/completions', '/openai-grant/v1/embeddings']],
     ['Anthropic (Haiku 5.5)', [
         '/anthropic/v1/messages',
         '/anthropic/v1/messages/count_tokens',

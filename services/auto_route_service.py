@@ -74,8 +74,10 @@ DEFAULT_AUTO_ROUTES = {
         "aihubmix:gpt-image-2-free",
     ),
     # Embeddings, speech and transcription (routes/media_audio.py). Vectors from different
-    # embedding models are not comparable, so auto:embed serves one model from two providers.
+    # embedding models are not comparable, so auto:embed serves one model from several
+    # providers: the OpenAI grant key first, then the paid OpenAI key, then NanoGPT.
     "auto:embed": (
+        "openai-grant:text-embedding-3-small",
         "openai:text-embedding-3-small",
         "nanogpt:text-embedding-3-small",
     ),
@@ -233,6 +235,12 @@ LEGACY_DEFAULT_AUTO_ROUTES = {
             "ce-image:gpt-image-2.5-flare",
             "ce-image:gpt-image-2",
             "cloudflare:@cf/black-forest-labs/flux-1-schnell",
+        ),
+    ),
+    "auto:embed": (
+        (
+            "openai:text-embedding-3-small",
+            "nanogpt:text-embedding-3-small",
         ),
     ),
     "auto:tts": (

@@ -22,6 +22,7 @@ const API_ROUTE_PREFIXES = new Set([
   "navyai",
   "nineteen",
   "openai",
+  "openai-grant",
   "opencode",
   "openrouter",
   "optimize",

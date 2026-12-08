@@ -55,7 +55,8 @@ class Operation:
 
 OPERATIONS = {
     "embeddings": Operation("embeddings", "auto:embed", "v1/embeddings",
-                            frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare"}),
+                            frozenset({"openai", "openai-grant", "nanogpt", "navyai", "together", "gemini",
+                                       "cloudflare"}),
                             frozenset({"@cf/baai/bge-m3", "@cf/baai/bge-large-en-v1.5", "@cf/baai/bge-base-en-v1.5"}),
                             (5, 120)),
     # Voicing 4,096 characters can take Gemini several minutes.
