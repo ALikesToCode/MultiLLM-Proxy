@@ -5,7 +5,4 @@ onlyBuiltDependencies:
   - esbuild
   - workerd
 overrides:
-  sharp: 0.35.4
-minimumReleaseAgeExclude:
-  - miniflare@5.20260921.1-alpha
-  - wrangler@4.138.0
+  sharp: 0.35.6
