@@ -112,7 +112,7 @@
   "providers/protocols.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "b546ee027579cca2e9a1ff17cfbfb446bb3d3f0abdae30baa183a03c4c7e055f"
+    "sha256": "236200fb75c0df65da38ad2dd3ae390d36a6440a658d10d3aa9c3175d3eb1394"
   },
   "providers/registry.py": {
     "kind": "non-provider",
@@ -367,7 +367,7 @@
   "routes/proxy.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "60f84a4c5029694f6a5b8b9be3d54e03b08262b22c49c33203b12d8d04f8396f"
+    "sha256": "83fb8e78f3efc231563fbe54ae33fa3a8237ae6123e5f3f6cdda0d89f428403a"
   },
   "routes/public_pages.py": {
     "kind": "non-provider",
@@ -1032,7 +1032,7 @@
   "services/openai_safety.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "8614fe5f305e4fa322869f5adfb1fbee6da6dc4eae72a98646577a68b487ab44"
+    "sha256": "8b8b0acface874d6992985d6a551920213da584404121f05cc0f51a07a9df322"
   },
   "services/openapi_spec.py": {
     "kind": "non-provider",
