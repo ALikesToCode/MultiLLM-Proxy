@@ -56,7 +56,22 @@ class SpurProviderTest(unittest.TestCase):
 
     def test_one_million_token_contexts_fit_the_default_limits(self):
         self.assertEqual(RateLimitService._provider_limit("spur", "MAX_PROMPT_TOKENS", 1), 1_048_576)
+        self.assertEqual(RateLimitService._provider_limit("spur", "MAX_OUTPUT_TOKENS", 1), 131_072)
         self.assertEqual(RateLimitService._provider_limit("spur", "MAX_REQUEST_BYTES", 1), 16 * 1024 * 1024)
+        self.assertEqual(RateLimitService._provider_limit("spur", "RATE_LIMIT_TPM", 200_000), 1_200_000)
+
+        # A 250k-token prompt must be admitted under SPUR's default TPM limit with no env override.
+        env = {k: v for k, v in os.environ.items() if k != "RATE_LIMIT_TPM"}
+        payload = {"messages": [{"role": "user", "content": "a" * (250_000 * 4)}]}
+        with patch.dict(os.environ, env, clear=True):
+            decision = RateLimitService.enforce_request(
+                provider="spur",
+                user={"username": "alice", "api_key_prefix": "mllm_live_spur"},
+                payload_bytes=json.dumps(payload).encode("utf-8"),
+                payload_json=payload,
+                remote_addr="127.0.0.1",
+            )
+            self.assertTrue(decision.allowed, decision)
 
     def test_restricted_keys_treat_spur_as_a_reseller(self):
         self.assertEqual(provider_data_class("spur"), "reseller")
