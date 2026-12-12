@@ -29,6 +29,7 @@ const API_ROUTE_PREFIXES = new Set([
   "roleplay",
   "sambanova",
   "scaleway",
+  "spur",
   "together",
   "v1",
   "xai",

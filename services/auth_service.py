@@ -626,6 +626,7 @@ class AuthService:
             "codex-easy",
             "kimi-code",
             "cline-pass",
+            "spur",
             "palm",
             "together",
             "nineteen",

@@ -40,6 +40,7 @@ PROVIDER_DISPLAY_NAMES = {
     "openrouter": "OpenRouter",
     "palm": "PaLM",
     "sambanova": "SambaNova",
+    "spur": "SPUR Compute",
     "scaleway": "Scaleway",
     "together": "Together AI",
     "xai": "xAI",
