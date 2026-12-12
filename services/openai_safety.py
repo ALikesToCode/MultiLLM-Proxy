@@ -10,6 +10,7 @@ from services.media_catalog import is_moderation_model
 
 _TEXT_ENDPOINTS = frozenset({"v1/chat/completions", "v1/responses"})
 _IMAGE_ENDPOINTS = frozenset({"v1/images/generations", "v1/images/edits"})
+DIRECT_OPENAI_PROVIDERS = frozenset({"openai", "openai-grant"})
 
 
 def principal_safety_identifier():
@@ -42,7 +43,7 @@ def prepare_generation_payload(payload, provider, endpoint, *, native=False):
                 or not isinstance(moderation["model"], str) or not moderation["model"].strip()
                 or ":" in moderation["model"]):
             raise APIError("moderation must contain an OpenAI moderation model string", status_code=400)
-    if provider != "openai" or endpoint not in _TEXT_ENDPOINTS | _IMAGE_ENDPOINTS:
+    if provider not in DIRECT_OPENAI_PROVIDERS or endpoint not in _TEXT_ENDPOINTS | _IMAGE_ENDPOINTS:
         return payload
     field = "safety_identifier" if endpoint in _TEXT_ENDPOINTS else "user"
     if field in payload:
