@@ -1,6 +1,8 @@
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -55,23 +57,36 @@ class SpurProviderTest(unittest.TestCase):
                          {"spur-deepseek-v4", "spur-glm-5-3"})
 
     def test_one_million_token_contexts_fit_the_default_limits(self):
-        self.assertEqual(RateLimitService._provider_limit("spur", "MAX_PROMPT_TOKENS", 1), 1_048_576)
-        self.assertEqual(RateLimitService._provider_limit("spur", "MAX_OUTPUT_TOKENS", 1), 131_072)
-        self.assertEqual(RateLimitService._provider_limit("spur", "MAX_REQUEST_BYTES", 1), 16 * 1024 * 1024)
-        self.assertEqual(RateLimitService._provider_limit("spur", "RATE_LIMIT_TPM", 200_000), 1_200_000)
-
         # A 250k-token prompt must be admitted under SPUR's default TPM limit with no env override.
-        env = {k: v for k, v in os.environ.items() if k != "RATE_LIMIT_TPM"}
+        stripped = {
+            k: v
+            for k, v in os.environ.items()
+            if k != "RATE_LIMIT_TPM"
+            and not k.startswith("SPUR_")
+            and not k.startswith("MAX_")
+        }
         payload = {"messages": [{"role": "user", "content": "a" * (250_000 * 4)}]}
-        with patch.dict(os.environ, env, clear=True):
-            decision = RateLimitService.enforce_request(
-                provider="spur",
-                user={"username": "alice", "api_key_prefix": "mllm_live_spur"},
-                payload_bytes=json.dumps(payload).encode("utf-8"),
-                payload_json=payload,
-                remote_addr="127.0.0.1",
-            )
-            self.assertTrue(decision.allowed, decision)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            env = {
+                **stripped,
+                "RATE_LIMIT_ENABLED": "true",
+                "RATE_LIMIT_DB_PATH": str(Path(tmpdir) / "rate_limits.sqlite3"),
+            }
+            with patch.dict(os.environ, env, clear=True):
+                self.assertEqual(RateLimitService._provider_limit("spur", "MAX_PROMPT_TOKENS", 1), 1_048_576)
+                self.assertEqual(RateLimitService._provider_limit("spur", "MAX_OUTPUT_TOKENS", 1), 131_072)
+                self.assertEqual(RateLimitService._provider_limit("spur", "MAX_REQUEST_BYTES", 1), 16 * 1024 * 1024)
+                self.assertEqual(RateLimitService._provider_limit("spur", "RATE_LIMIT_TPM", 200_000), 1_200_000)
+
+                decision = RateLimitService.enforce_request(
+                    provider="spur",
+                    user={"username": "alice", "api_key_prefix": "mllm_live_spur"},
+                    payload_bytes=json.dumps(payload).encode("utf-8"),
+                    payload_json=payload,
+                    remote_addr="127.0.0.1",
+                )
+                self.assertTrue(decision.allowed, decision)
+                self.assertEqual(decision.metadata["tpm_limit"], 1_200_000)
 
     def test_restricted_keys_treat_spur_as_a_reseller(self):
         self.assertEqual(provider_data_class("spur"), "reseller")
