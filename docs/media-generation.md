@@ -253,20 +253,28 @@ against the normal rate limits.
 
 | Route | Candidates in order |
 | --- | --- |
-| `auto:embed` | `openai:text-embedding-3-small`, `nanogpt:text-embedding-3-small` |
-| `auto:tts` | `gemini:gemini-3.8-flash-lite-tts`, `gemini:gemini-3.8-flash-tts`, `openai:gpt-4o-mini-tts`, `cloudflare:@cf/deepgram/aura-2-en` |
-| `auto:tts-narration` | `gemini:gemini-3.8-flash-tts`, `gemini:gemini-3.8-flash-lite-tts`, `openai:gpt-4o-mini-tts` |
+| `auto:embed` | `openai-grant:text-embedding-3-small`, `openai:text-embedding-3-small`, `nanogpt:text-embedding-3-small` |
+| `auto:tts` | `smallest:lightning_v3.1_pro`, `gemini:gemini-3.8-flash-lite-tts`, `gemini:gemini-3.8-flash-tts`, `openai:gpt-4o-mini-tts`, `cloudflare:@cf/deepgram/aura-2-en` |
+| `auto:tts-narration` | `gemini:gemini-3.8-flash-tts`, `gemini:gemini-3.8-flash-lite-tts`, `smallest:lightning_v3.1_pro`, `openai:gpt-4o-mini-tts` |
 | `auto:stt` | `gemini:gemini-3.5-transcribe`, `openai:gpt-4o-mini-transcribe`, `nanogpt:gpt-4o-mini-transcribe`, `together:openai/whisper-large-v3`, `cloudflare:@cf/openai/whisper-large-v3-turbo` |
 
-Speech and transcription run on Gemini first, so they draw on the Google AI credits of
-the project behind `GEMINI_API_KEY`. Gemini 3.8 Flash-Lite TTS is the fast default,
+`auto:tts` starts with smallest.ai Lightning v3.1 Pro (`SMALLEST_API_KEY`, grant voice
+credits): it returns MP3, WAV or PCM in about 0.6 s, reads 31 languages with
+`language: auto`, and maps OpenAI voice names to its `meher` voice; any Waves catalog voice
+ID or cloned `voice_…` ID passes through, and `instructions` are dropped. It returns no
+opus, aac or flac, so those formats skip it. When its credits run out the 4xx refusal moves
+the route on. Otherwise speech and transcription run on Gemini, so they draw on the Google
+AI credits of the project behind `GEMINI_API_KEY`. Gemini 3.8 Flash-Lite TTS is the fast default,
 Gemini 3.8 Flash TTS (the first `auto:tts-narration` candidate) has the highest fidelity
 for long narration, and both detect the language of the text (Hindi included).
 Gemini 3.5 Transcribe detects 85+ languages and code-switching. Aura speaks English
 only, so `auto:tts` skips it for text in another script.
 
-`auto:embed` serves one model from two providers, because vectors from different
-models cannot be compared; pin a model for anything you store. Explicit models may use
+`auto:embed` serves one model from three keys, because vectors from different models
+cannot be compared; pin a model for anything you store. `openai-grant` is a second OpenAI
+key (`OPENAI_GRANT_API_KEY`) whose project serves only `gpt-5-nano`,
+`text-embedding-3-small` and `text-embedding-ada-002`, so it goes first and the paid
+`openai` key takes over when it is refused. Explicit models may use
 OpenAI, NanoGPT (pay-as-you-go), NavyAI and Together for all three operations, Gemini
 for all three (`gemini:gemini-embedding-001`, any `gemini:…-tts` and `gemini:…-transcribe`
 model), and Workers AI through the `AI` binding: `@cf/baai/bge-m3`,

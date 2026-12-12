@@ -34,6 +34,15 @@ PROVIDER_SPECS = (
         ),
     ),
     (
+        "openai-grant",
+        "v1/chat/completions",
+        ProviderCapabilities(
+            supports_tools=True,
+            supports_embeddings=True,
+            supports_json_schema=True,
+        ),
+    ),
+    (
         "openrouter",
         "chat/completions",
         ProviderCapabilities(

@@ -44,6 +44,7 @@ DEFAULT_POLICY = {
 CHAT_PROVIDERS = frozenset(
     {
         "openai",
+        "openai-grant",
         "anthropic",
         "openrouter",
         "linkapi",
@@ -68,7 +69,7 @@ CHAT_PROVIDERS = frozenset(
         "sambanova",
     }
 )
-MEDIA_PROVIDERS = frozenset({"openai", "nanogpt", "navyai"})
+MEDIA_PROVIDERS = frozenset({"openai", "openai-grant", "nanogpt", "navyai"})
 # The fast profile estimates how long a reply takes: time to first output, then this many
 # tokens (or the request's smaller output limit) at the candidate's output rate. A figure
 # with no measurement or reviewed value uses the pessimistic default beside it.

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from flask import g
 
+from providers.protocols import CHAT_COMPLETIONS, RESPONSES as NATIVE_RESPONSES, native_endpoints
 from services.openai_safety import principal_safety_identifier
 from services.protocol_translation import CHAT, RESPONSES, TranslationError, translate_request
 from tests.test_media_audio import upstream
@@ -19,7 +20,12 @@ RESULT = {"id": "modr-test", "model": "omni-moderation-latest", "results": [
 class ModerationRouteTest(UnifiedApiTestCase):
     def setUp(self):
         super().setUp()
-        keys = {"openai": "openai-test-key", "navyai": "navyai-test-key", "nanogpt": "nano-test-key"}
+        keys = {
+            "openai": "openai-test-key",
+            "openai-grant": "grant-test-key",
+            "navyai": "navyai-test-key",
+            "nanogpt": "nano-test-key",
+        }
         for name, value in {"get_api_key": lambda provider: keys.get(provider),
                             "get_api_keys": lambda provider: [keys[provider]] if provider in keys else []}.items():
             patcher = patch.object(self.app_module.AuthService, name, side_effect=value)
@@ -133,6 +139,44 @@ class ModerationRouteTest(UnifiedApiTestCase):
             "model": "openai:gpt-test", "messages": [{"role": "user", "content": "Safe."}]})
         self.assertEqual(result.status_code, 200)
         self.assertRegex(json.loads(transport.call_args.kwargs["data"])["safety_identifier"], r"^[0-9a-f]{64}$")
+
+    def test_openai_grant_uses_native_responses_and_safety_attribution(self):
+        self.assertEqual(
+            native_endpoints("openai-grant", "gpt-5-nano"),
+            frozenset({CHAT_COMPLETIONS, NATIVE_RESPONSES}),
+        )
+
+        # Unified Chat Completions attaches safety_identifier for openai-grant.
+        result, transport = self.post("/v1/chat/completions", [self._chat_response()], json={
+            "model": "openai-grant:gpt-5-nano",
+            "messages": [{"role": "user", "content": "Safe."}],
+        })
+        self.assertEqual(result.status_code, 200, result.get_data(as_text=True))
+        self.assertRegex(json.loads(transport.call_args.kwargs["data"])["safety_identifier"], r"^[0-9a-f]{64}$")
+
+        # Unified /v1/responses forwards native Responses features directly and attaches safety_identifier.
+        resp_body = {"id": "resp_1", "object": "response", "status": "completed", "output": []}
+        result, transport = self.post("/v1/responses", [upstream(200, resp_body)], json={
+            "model": "openai-grant:gpt-5-nano",
+            "input": "Safe.",
+            "previous_response_id": "resp_prev",
+        })
+        self.assertEqual(result.status_code, 200, result.get_data(as_text=True))
+        sent = transport.call_args.kwargs
+        self.assertTrue(sent["url"].endswith("/v1/responses"), sent["url"])
+        sent_body = json.loads(sent["data"])
+        self.assertEqual(sent_body["previous_response_id"], "resp_prev")
+        self.assertRegex(sent_body["safety_identifier"], r"^[0-9a-f]{64}$")
+
+        # Native /openai-grant/v1/* routes also preserve principal safety attribution.
+        for path, body, reply in (
+            ("/openai-grant/v1/chat/completions", {"model": "gpt-5-nano", "messages": [{"role": "user", "content": "Safe."}]}, self._chat_response()),
+            ("/openai-grant/v1/responses", {"model": "gpt-5-nano", "input": "Safe."}, upstream(200, resp_body)),
+        ):
+            result, transport = self.post(path, [reply], json=body)
+            self.assertEqual(result.status_code, 200, result.get_data(as_text=True))
+            sent_body = json.loads(transport.call_args.kwargs["data"])
+            self.assertRegex(sent_body["safety_identifier"], r"^[0-9a-f]{64}$")
 
 
 def test_translation_preserves_identity_and_refuses_inline_moderation():

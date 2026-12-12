@@ -198,6 +198,8 @@ JWT_SECRET=your-jwt-secret-key
 ```env
 # OpenAI
 OPENAI_API_KEY=your-openai-api-key
+# Optional second OpenAI key limited to gpt-5-nano and two embedding models (provider openai-grant)
+OPENAI_GRANT_API_KEY=your-openai-grant-api-key
 
 # Anthropic
 ANTHROPIC_API_KEY=your-anthropic-api-key
@@ -269,6 +271,9 @@ CLINE_API_KEY=your-cline-api-key
 
 # SPUR Compute (OpenAI-compatible, hosted in Canada; key from ai.spuric.com)
 SPUR_API_KEY=your-spur-api-key
+
+# smallest.ai Waves text-to-speech (first on auto:tts; key from app.smallest.ai)
+SMALLEST_API_KEY=your-smallest-api-key
 
 # LinkAPI (preferred key name)
 LINKAPI_KEY=your-linkapi-key

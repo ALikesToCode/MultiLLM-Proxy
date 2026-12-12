@@ -11,6 +11,7 @@ from providers.aihubmix import AIHUBMIX_BUILTIN_MODEL_IDS
 from providers.anthropic import ANTHROPIC_MODEL_IDS
 from providers.base import ModelInfo
 from providers.cline_pass import CLINE_PASS_MODEL_IDS
+from providers.openai_grant import OPENAI_GRANT_MODEL_IDS
 from providers.spur import SPUR_MODEL_IDS
 from providers.codex_everywhere import CODEX_EVERYWHERE_PROVIDERS
 from providers.image_relays import image_relay_model_ids
@@ -46,6 +47,7 @@ DEFAULT_MODEL_IDS = {
     "anthropic": list(ANTHROPIC_MODEL_IDS),
     "aihubmix": list(AIHUBMIX_BUILTIN_MODEL_IDS),
     "openai": ["gpt-4.1", "gpt-4.1-mini"],
+    "openai-grant": list(OPENAI_GRANT_MODEL_IDS),
     "openrouter": ["openai/gpt-4.1", "anthropic/claude-sonnet-4.5"],
     "opencode": [
         *OPENCODE_GO_MODEL_IDS,
