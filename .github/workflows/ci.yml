@@ -65,8 +65,8 @@ jobs:
         run: npm ci
       - name: Node audit
         run: npm audit --audit-level=high
-      - name: Frontend build contracts
-        run: node --test tests/test_frontend_build.mjs
+      - name: Frontend and Worker toolchain contracts
+        run: node --test tests/test_frontend_build.mjs tests/test_worker_toolchain.mjs
       - name: Worker tests
         env:
           PYTHON: python
@@ -121,8 +121,8 @@ jobs:
         run: pnpm run build
       - name: Check committed frontend assets
         run: git diff --exit-code -- static/css/style.css
-      - name: Frontend build contracts
-        run: node --test tests/test_frontend_build.mjs
+      - name: Frontend and Worker toolchain contracts
+        run: node --test tests/test_frontend_build.mjs tests/test_worker_toolchain.mjs
       - name: Check release configuration
         run: node scripts/key_data_preflight.mjs --check
       # Bundle-only checks cannot attest remote deployment prerequisites. The
