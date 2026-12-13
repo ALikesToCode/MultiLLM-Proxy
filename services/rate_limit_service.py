@@ -56,8 +56,14 @@ PROVIDER_LIMIT_DEFAULTS = {
         "MAX_OUTPUT_TOKENS": 262_144,
         "RATE_LIMIT_TPM": 1_200_000,
     },
+    # NanoGPT's subscription models (GLM 5.3/5.4, Ergo 1.0, MiMo v2.6) take ~1M-token
+    # contexts and 131,072 output tokens. Thinking counts against the output limit,
+    # so the shared 8,192 default cut long reasoning replies short.
     "nanogpt": {
         "MAX_REQUEST_BYTES": 16 * 1024 * 1024,
+        "MAX_PROMPT_TOKENS": 1_048_576,
+        "MAX_OUTPUT_TOKENS": 131_072,
+        "RATE_LIMIT_TPM": 1_200_000,
     },
     "navyai": {
         "MAX_REQUEST_BYTES": 32 * 1024 * 1024,

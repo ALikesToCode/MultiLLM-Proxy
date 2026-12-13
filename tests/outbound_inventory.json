@@ -1247,7 +1247,7 @@
   "services/rate_limit_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "427b3c91f51931e12af9e4329cf293aa0b80c9d9bd1fdc21dd992cee77c88ba5"
+    "sha256": "5d19221279ef62c80ba8cd1441e50a87fa295ff832a198b67880b9ff2bb484e6"
   },
   "services/reasoning_policy.py": {
     "kind": "guarded",

@@ -311,6 +311,24 @@ class RateLimitServiceTest(unittest.TestCase):
 
         self.assertTrue(decision.allowed, decision)
 
+    def test_nanogpt_defaults_allow_model_sized_prompt_and_output(self):
+        # GLM 5.4 and Ergo 1.0 on NanoGPT take ~1M-token prompts and 131,072 output tokens.
+        payload = {
+            "messages": [{"role": "user", "content": "a" * ((128000 + 1) * 4)}],
+            "max_tokens": 131072,
+        }
+
+        decision = RateLimitService.enforce_request(
+            provider="nanogpt",
+            user={"username": "alice", "api_key_prefix": "mllm_live_alice"},
+            payload_bytes=b"{}",
+            payload_json=payload,
+            remote_addr="203.0.113.10",
+        )
+
+        self.assertTrue(decision.allowed, decision)
+        self.assertEqual(RateLimitService._provider_limit("nanogpt", "RATE_LIMIT_TPM", 200_000), 1_200_000)
+
     def test_anthropic_defaults_allow_agent_sized_requests(self):
         payload = {
             "messages": [{"role": "user", "content": "drawing sheet " * 60000}],
