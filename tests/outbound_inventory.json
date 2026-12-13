@@ -1247,12 +1247,12 @@
   "services/rate_limit_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "427b3c91f51931e12af9e4329cf293aa0b80c9d9bd1fdc21dd992cee77c88ba5"
+    "sha256": "5d19221279ef62c80ba8cd1441e50a87fa295ff832a198b67880b9ff2bb484e6"
   },
   "services/reasoning_policy.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "9ba417687b433147fe16b97238d94398d60bb782119536414aecc992fe108eec"
+    "sha256": "af66781508a0442b2889f1f9535288abb426825bf2660c8a78440fd704d3e593"
   },
   "services/redaction.py": {
     "kind": "non-provider",
@@ -2272,7 +2272,7 @@
   "worker/roleplay/reasoning.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "65f296d79de04c79b0b5565a97a87b3c69111dc12c2f4b46f573c79a8c2f4dbe"
+    "sha256": "9c8444c41174ea379891d5817abf176c53319c8fc9056119897f2c4bce0ad8f0"
   },
   "worker/roleplay/recovery.mjs": {
     "kind": "non-provider",

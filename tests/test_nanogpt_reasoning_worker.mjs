@@ -104,6 +104,7 @@ test("NanoGPT GLM maximum efforts follow model-specific catalog values", () => {
     ["z-ai/glm-5.1", "high"], ["z-ai/glm-5.2", "max"],
     ["zai-org/glm-5.2:thinking", "max"], ["z-ai/glm-5.3", "max"],
     [MODEL, "max"], [`${MODEL}-uncensored`, "high"],
+    ["z-ai/glm-5.4", "max"], ["z-ai/glm-5.4:thinking", "max"],
   ]) {
     for (const reasoning_effort of ["max", "xhigh"]) {
       const result = applyReasoningPolicy({ reasoning_effort }, { provider: "nanogpt", family: "glm", model });
