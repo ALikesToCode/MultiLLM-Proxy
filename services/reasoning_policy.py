@@ -25,6 +25,8 @@ NANOGPT_GLM_REASONING_CEILINGS = {
     "glm-5.2": "max",
     "glm-5.3": "max",
     "glm-5.3-flash": "max",
+    # NanoGPT answers 400 to `xhigh` for glm-5.4:thinking: "Supported values are: high, max".
+    "glm-5.4": "max",
 }
 
 

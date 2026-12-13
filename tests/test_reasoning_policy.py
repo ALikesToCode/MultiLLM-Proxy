@@ -89,6 +89,8 @@ class ReasoningPolicyTest(unittest.TestCase):
             ("z-ai/glm-5.3", "max"),
             ("z-ai/glm-5.3-flash", "max"),
             ("z-ai/glm-5.3-flash-uncensored", "high"),
+            ("z-ai/glm-5.4", "max"),
+            ("z-ai/glm-5.4:thinking", "max"),
         ):
             with self.subTest(model=model):
                 self.assertEqual(
