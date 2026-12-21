@@ -45,7 +45,11 @@ def _arguments_useful(function: Any) -> bool:
     arguments = function.get("arguments")
     if arguments is not None and not isinstance(arguments, str):
         raise _InvalidStream()
-    return bool(arguments)
+    if arguments:
+        # JSON permits escaped lone surrogates; they are not valid UTF-8 output.
+        arguments.encode("utf-8")
+        return True
+    return False
 
 
 def _delta_useful(delta: dict) -> bool:
@@ -115,7 +119,7 @@ class _PrefixParser:
             return False
         self.events += 1
         data = "\n".join(self.data)
-        if self.event == "error" and not data:
+        if self.event == "error" and not data.strip():
             raise _InvalidStream({})
         useful = _payload_useful(data, self.event) if data.strip() else False
         self.data = []

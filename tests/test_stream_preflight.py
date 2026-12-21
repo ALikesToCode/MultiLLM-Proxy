@@ -110,6 +110,8 @@ def test_multiline_data_and_bare_cr_are_valid_sse():
     [event({"content": 123})],
     [event({"tool_calls": "wrong"})],
     [b'data: {"choices":[{"delta":{"content":"\\ud800"}}]}\n\n'],
+    [b'data: {"choices":[{"delta":{"function_call":{"arguments":"\\ud800"}}}]}\n\n'],
+    [b'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\ud800"}}]}}]}\n\n'],
     [b'data: {"choices":[{"delta":{"content":"\xff"}}]}\n\n'],
 ])
 def test_invalid_prefix_returns_real_failure_and_closes_once(chunks):
@@ -148,6 +150,20 @@ def test_event_error_without_json_error_field_fails():
     result = preflight_chat_stream(response)
     assert result.response.status_code == 502
     assert result.response.json["error"]["provider_error"]["message"] == "Unavailable"
+
+
+def test_event_error_with_whitespace_data_fails_even_if_followed_by_useful_frame():
+    response, source, callback = stream([
+        b"event: error\ndata:   \n\n",
+        event({"content": "should not unlock"}),
+    ])
+    result = preflight_chat_stream(response)
+    assert not result.validated
+    assert result.outcome == "upstream_stream_error"
+    assert result.response.status_code == 502
+    assert result.response.json["error"]["code"] == "upstream_stream_error"
+    assert source.reads == 1
+    assert source.closes == callback.call_count == 1
 
 
 @pytest.mark.parametrize("error", [

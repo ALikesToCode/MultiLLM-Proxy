@@ -1407,7 +1407,7 @@
   "services/stream_preflight.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "f5afb2b2150c8048e45d9d008042fdf9d1ddd7bc33117681508d0768d067011a"
+    "sha256": "ac65e35ad5dd1552e4793f7da79b99e55b65b6cca3fbed7ddc616b4a95fe4f35"
   },
   "services/telemetry_export.py": {
     "kind": "non-provider",
