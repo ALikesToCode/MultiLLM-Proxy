@@ -40,8 +40,10 @@ jobs:
         run: >
           bandit -q -c .bandit
           -r app.py config.py error_handlers.py route_helpers.py routes services providers streaming
+      # CVE-2026-137940 has no fixed Pillow release yet. It needs an ImageMath division or modulo, which
+      # nothing here uses. Drop the exception once a fixed Pillow is locked.
       - name: Dependency audit
-        run: pip-audit -r requirements.lock
+        run: pip-audit -r requirements.lock --ignore-vuln CVE-2026-137940
       - name: Python tests
         run: python -m pytest -q
 
