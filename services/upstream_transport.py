@@ -4,7 +4,7 @@ from collections.abc import Iterator
 
 import requests
 
-from streaming.sse import iter_sse_data
+from streaming.sse import SSEEvent, iter_sse_data, iter_sse_events
 from services.request_cancellation import CancellationIterator, bind_cancellation
 from services.stream_cost_breaker import bind_upstream
 
@@ -62,3 +62,55 @@ def _stream_lines(response: requests.Response) -> Iterator[str]:
         return
 
     yield from response.iter_lines(decode_unicode=True)
+
+
+def iter_stream_sse_events(response: requests.Response) -> Iterator[SSEEvent]:
+    """Yield parsed SSE events while owning upstream cancellation and cleanup."""
+    return CancellationIterator(
+        lambda: _stream_sse_events(response),
+        bind_cancellation(response),
+    )
+
+
+def _stream_sse_events(response: requests.Response) -> Iterator[SSEEvent]:
+    """Parse SSE frames preserving event names and comments, with line fallback."""
+    content_type = response.headers.get("content-type", "").lower()
+    if content_type.startswith("text/event-stream") and hasattr(
+        response,
+        "iter_content",
+    ):
+        yield from iter_sse_events(_stream_content(response))
+        return
+
+    pending_event: str | None = None
+    for raw_line in response.iter_lines(decode_unicode=True):
+        if isinstance(raw_line, bytes):
+            line = raw_line.decode("utf-8")
+        else:
+            line = str(raw_line)
+        if not line:
+            if pending_event is not None:
+                yield SSEEvent(data="", event=pending_event)
+                pending_event = None
+            continue
+        if line.startswith(":"):
+            yield SSEEvent(data="", comments=[line[1:].lstrip()])
+            continue
+        field_name, separator, field_value = line.partition(":")
+        if separator and field_value.startswith(" "):
+            field_value = field_value[1:]
+        if field_name == "event" and separator:
+            if pending_event is not None:
+                yield SSEEvent(data="", event=pending_event)
+            pending_event = field_value
+            continue
+        if field_name == "data" and separator:
+            yield SSEEvent(data=field_value, event=pending_event)
+            pending_event = None
+            continue
+        if pending_event is not None:
+            yield SSEEvent(data="", event=pending_event)
+            pending_event = None
+        yield SSEEvent(data=line, event="__raw__")
+    if pending_event is not None:
+        yield SSEEvent(data="", event=pending_event)

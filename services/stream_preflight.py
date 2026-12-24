@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
 import requests
-from flask import Response
+from flask import Response, g, has_request_context
 from urllib3.exceptions import ReadTimeoutError
 
 from services.redaction import redact_text
@@ -45,7 +46,11 @@ def _arguments_useful(function: Any) -> bool:
     arguments = function.get("arguments")
     if arguments is not None and not isinstance(arguments, str):
         raise _InvalidStream()
-    return bool(arguments)
+    if arguments:
+        # JSON permits escaped lone surrogates; they are not valid UTF-8 output.
+        arguments.encode("utf-8")
+        return True
+    return False
 
 
 def _delta_useful(delta: dict) -> bool:
@@ -115,7 +120,7 @@ class _PrefixParser:
             return False
         self.events += 1
         data = "\n".join(self.data)
-        if self.event == "error" and not data:
+        if self.event == "error" and not data.strip():
             raise _InvalidStream({})
         useful = _payload_useful(data, self.event) if data.strip() else False
         self.data = []
@@ -250,6 +255,27 @@ def _failure(owner: _StreamOwner, error: Exception) -> StreamPreflightResult:
         headers=headers, content_type="application/json",
     )
     return StreamPreflightResult(response, False, outcome)
+
+
+@contextmanager
+def strict_stream_preflight_scope(enabled: bool) -> Iterator[None]:
+    """Mark the current request dispatch as subject to strict stream preflight."""
+    if not enabled or not has_request_context():
+        yield
+        return
+    previous = getattr(g, "multillm_strict_stream_preflight", False)
+    g.multillm_strict_stream_preflight = True
+    try:
+        yield
+    finally:
+        g.multillm_strict_stream_preflight = previous
+
+
+def strict_stream_preflight_active() -> bool:
+    """Return True while dispatching a candidate that preflight_chat_stream will validate."""
+    return has_request_context() and bool(
+        getattr(g, "multillm_strict_stream_preflight", False)
+    )
 
 
 def preflight_chat_stream(

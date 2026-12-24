@@ -27,7 +27,10 @@ from services.provider_catalog_service import (
 )
 from services.resilience_service import ResilienceService
 from services.route_health import RouteHealth, ordering_settings
-from services.stream_preflight import preflight_chat_stream
+from services.stream_preflight import (
+    preflight_chat_stream,
+    strict_stream_preflight_scope,
+)
 from services.generation_deadline import (
     GenerationDeadlineExceeded, check_deadline, check_response_deadline,
 )
@@ -225,12 +228,21 @@ def dispatch_auto_route(
         candidate_payload["model"] = candidate
         route_decision = _route_decision(priority, position)
         started = time.monotonic()
+        strict_preflight = (
+            fail_over is chat_fail_over
+            and has_request_context()
+            and request.method == "POST"
+            and request.path == "/v1/chat/completions"
+            and payload.get("stream") is True
+            and os.environ.get("MULTILLM_STREAM_PREFLIGHT", "off").strip().lower() == "strict"
+        )
         try:
-            response = dispatch_candidate(
-                candidate_payload,
-                candidate,
-                route_decision,
-            )
+            with strict_stream_preflight_scope(strict_preflight):
+                response = dispatch_candidate(
+                    candidate_payload,
+                    candidate,
+                    route_decision,
+                )
             check_response_deadline(response)
         except AutoRouteCandidateUnavailable as error:
             logger.info(
@@ -246,14 +258,7 @@ def dispatch_auto_route(
             raise
         preflight_failed = False
         preflight_outcome = ""
-        if (
-            fail_over is chat_fail_over
-            and has_request_context()
-            and request.method == "POST"
-            and request.path == "/v1/chat/completions"
-            and payload.get("stream") is True
-            and os.environ.get("MULTILLM_STREAM_PREFLIGHT", "off").strip().lower() == "strict"
-        ):
+        if strict_preflight:
             preflight = preflight_chat_stream(response)
             response = preflight.response
             check_response_deadline(response)

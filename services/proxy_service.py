@@ -41,7 +41,12 @@ from services.upstream_errors import (
     authentication_error_response,
     stream_error_event,
 )
-from services.upstream_transport import close_retry_response, iter_stream_lines
+from services.upstream_transport import (
+    close_retry_response,
+    iter_stream_lines,
+    iter_stream_sse_events,
+)
+from services.stream_preflight import strict_stream_preflight_active
 from services.request_cancellation import attach_stream_owner, bind_cancellation, owned_stream_lines
 from providers.nanogpt import (
     is_nanogpt_accountless_request,
@@ -3056,12 +3061,24 @@ class ProxyService:
                 raise
             raise APIError("OpenRouter request handling failed", status_code=500) from error
 
+    @staticmethod
+    def _format_sse_event(sse_event: Any) -> str:
+        lines: List[str] = []
+        if sse_event.event:
+            lines.append(f"event: {sse_event.event}")
+        if sse_event.data:
+            for data_line in sse_event.data.split("\n"):
+                lines.append(f"data: {data_line}")
+        return "\n".join(lines) + "\n\n"
+
     @classmethod
     def _standardize_streaming_chunk(
         cls,
         chunk: str,
         provider: str,
         visible_thinking_state: Optional[Dict[str, Any]] = None,
+        *,
+        strict_preflight: bool = False,
     ) -> str:
         """
         Standardize streaming response chunks from different providers to match OpenAI format.
@@ -3081,23 +3098,43 @@ class ProxyService:
                 chunk = chunk.decode("utf-8")
 
             stripped_chunk = chunk.strip()
-            if not stripped_chunk or stripped_chunk.startswith(":"):
+            if not stripped_chunk:
                 return ""
+            if stripped_chunk.startswith(":"):
+                return f"{stripped_chunk}\n\n" if strict_preflight else ""
+            if strict_preflight and stripped_chunk.startswith("event:"):
+                return f"{stripped_chunk}\n\n"
 
+            has_data_prefix = chunk.startswith("data:") if strict_preflight else chunk.startswith("data: ")
             if chunk.startswith("data: "):
                 data_payload = chunk[6:].strip()
+            elif strict_preflight and chunk.startswith("data:"):
+                data_payload = chunk[5:].strip()
             else:
                 data_payload = stripped_chunk
-                
+
+            if strict_preflight and has_data_prefix and not data_payload:
+                return "data: \n\n"
+
             # If the chunk is the completion signal
             if data_payload == '[DONE]':
                 return f"{cls._close_visible_thinking_chunk(visible_thinking_state)}data: [DONE]\n\n"
 
             # If the chunk is already an OpenAI-compatible SSE payload, preserve it
-            if chunk.startswith("data: "):
+            if has_data_prefix:
                 try:
                     parsed_payload = json.loads(data_payload)
-                    if provider == "nanogpt" and isinstance(parsed_payload, dict):
+                except json.JSONDecodeError:
+                    if strict_preflight:
+                        return f"data: {data_payload}\n\n"
+                    parsed_payload = None
+
+                if strict_preflight:
+                    if not isinstance(parsed_payload, dict) or "error" in parsed_payload:
+                        return f"data: {data_payload}\n\n"
+
+                if isinstance(parsed_payload, dict):
+                    if provider == "nanogpt":
                         if (
                             "x_nanogpt_pricing" in parsed_payload
                             or parsed_payload.get("object") == "chat.completion.chunk"
@@ -3105,7 +3142,7 @@ class ProxyService:
                         ):
                             normalized_payload = cls.normalize_json_text(parsed_payload)
                             return f"data: {json.dumps(normalized_payload)}\n\n"
-                    if isinstance(parsed_payload, dict) and (
+                    if (
                         parsed_payload.get("object") == "chat.completion.chunk" or
                         "choices" in parsed_payload
                     ):
@@ -3125,12 +3162,43 @@ class ProxyService:
                         parsed_payload = sanitize_openai_stream_payload(parsed_payload)
                         normalized_payload = cls.normalize_json_text(parsed_payload)
                         if provider == "opencode" and not cls._payload_has_meaningful_delta(normalized_payload):
+                            if strict_preflight and not output:
+                                has_buffered_thinking = bool(
+                                    visible_thinking_state and visible_thinking_state.get("thinking_buffer")
+                                )
+                                if not has_buffered_thinking:
+                                    return f"data: {json.dumps(normalized_payload)}\n\n"
                             return output
                         if provider == "opencode" and cls._payload_has_visible_content(normalized_payload):
                             output += cls._close_visible_thinking_chunk(visible_thinking_state)
                         return f"{output}data: {json.dumps(normalized_payload)}\n\n"
-                except json.JSONDecodeError:
-                    pass
+
+                    if strict_preflight:
+                        # Non-OpenAI JSON frame in strict preflight mode: standardize only
+                        # recognized provider text fields; never wrap unknown JSON into content.
+                        strict_content: Optional[str] = None
+                        if provider == "anthropic" and isinstance(parsed_payload.get("completion"), str):
+                            strict_content = parsed_payload["completion"]
+                        elif provider in ("gemini", "gemma"):
+                            candidates = parsed_payload.get("candidates")
+                            if isinstance(candidates, list) and candidates:
+                                try:
+                                    part_text = candidates[0]["content"]["parts"][0]["text"]
+                                    if isinstance(part_text, str):
+                                        strict_content = part_text
+                                except (KeyError, IndexError, TypeError):
+                                    strict_content = None
+                        elif isinstance(parsed_payload.get("text"), str):
+                            strict_content = parsed_payload["text"]
+                        if strict_content is None:
+                            return f"data: {data_payload}\n\n"
+                        strict_content = cls._repair_mojibake_text(strict_content)
+                        return f"{cls._close_visible_thinking_chunk(visible_thinking_state)}{cls._build_streaming_chunk(strict_content)}"
+
+            if strict_preflight:
+                # Non-SSE raw line in strict preflight mode: pass through without wrapping
+                # into synthetic delta.content so preflight_chat_stream fails closed.
+                return f"{chunk}\n\n"
 
             stripped_embedded_payload = cls._strip_embedded_stream_chunk_payload(stripped_chunk)
             if stripped_embedded_payload is not None:
@@ -3217,16 +3285,27 @@ class ProxyService:
                 provider,
                 type(error).__name__,
             )
+            if strict_preflight:
+                raise
             return stream_error_event(model=f"{provider}-stream")
 
     @classmethod
-    def _create_streaming_response(cls, response: requests.Response, provider: str) -> Generator:
+    def _create_streaming_response(
+        cls,
+        response: requests.Response,
+        provider: str,
+        *,
+        strict_preflight: bool = False,
+    ) -> Generator:
         """
         Create a generator for streaming responses that standardizes the output format.
         
         Args:
             response: The streaming response from the provider
             provider: The provider name
+            strict_preflight: When True, propagate raw SSE error frames, malformed JSON,
+                and transport exceptions so preflight_chat_stream can fail closed instead
+                of emitting synthetic delta.content chunks.
             
         Returns:
             A generator yielding standardized chunks
@@ -3240,26 +3319,62 @@ class ProxyService:
             # yields bytes. Keep every encoded SSE response on the same
             # incremental path so the first complete event can be forwarded
             # without buffering the rest of the generation.
-            for line in iter_stream_lines(response):
-                if provider == "opencode":
-                    line, inside_reasoning_block = cls._strip_reasoning_block_markup(
-                        line,
-                        inside_reasoning_block,
-                    )
-                    if not line:
+            if strict_preflight:
+                for sse_event in iter_stream_sse_events(response):
+                    if sse_event.event == "error":
+                        yield cls._format_sse_event(sse_event)
                         continue
-                standardized_chunk = cls._standardize_streaming_chunk(
-                    line,
-                    provider,
-                    visible_thinking_state,
-                )
-                if standardized_chunk:
-                    if "data: [DONE]" in standardized_chunk:
-                        done_sent = True
-                        bind_cancellation(response).complete()
+                    if sse_event.event == "__raw__":
+                        yield f"{sse_event.data}\n\n"
+                        continue
+                    if not sse_event.data and sse_event.comments:
+                        yield "".join(f": {comment}\n" for comment in sse_event.comments) + "\n"
+                        continue
+                    if not sse_event.data:
+                        yield "data: \n\n"
+                        continue
+                    line = f"data: {sse_event.data}"
+                    if provider == "opencode":
+                        line, inside_reasoning_block = cls._strip_reasoning_block_markup(
+                            line,
+                            inside_reasoning_block,
+                        )
+                        if not line:
+                            continue
+                    standardized_chunk = cls._standardize_streaming_chunk(
+                        line,
+                        provider,
+                        visible_thinking_state,
+                        strict_preflight=True,
+                    )
+                    if standardized_chunk:
+                        if "data: [DONE]" in standardized_chunk:
+                            done_sent = True
+                            bind_cancellation(response).complete()
+                            yield standardized_chunk
+                            return
                         yield standardized_chunk
-                        return
-                    yield standardized_chunk
+            else:
+                for line in iter_stream_lines(response):
+                    if provider == "opencode":
+                        line, inside_reasoning_block = cls._strip_reasoning_block_markup(
+                            line,
+                            inside_reasoning_block,
+                        )
+                        if not line:
+                            continue
+                    standardized_chunk = cls._standardize_streaming_chunk(
+                        line,
+                        provider,
+                        visible_thinking_state,
+                    )
+                    if standardized_chunk:
+                        if "data: [DONE]" in standardized_chunk:
+                            done_sent = True
+                            bind_cancellation(response).complete()
+                            yield standardized_chunk
+                            return
+                        yield standardized_chunk
 
             if not done_sent:
                 closing_think_chunk = cls._close_visible_thinking_chunk(visible_thinking_state)
@@ -3272,6 +3387,8 @@ class ProxyService:
                 provider,
                 type(e).__name__,
             )
+            if strict_preflight:
+                raise
             yield f"data: {json.dumps({'choices': [{'delta': {'content': STREAM_FAILURE_MESSAGE}}]})}\n\n"
             yield 'data: [DONE]\n\n'
         finally:
@@ -3415,15 +3532,25 @@ class ProxyService:
             
             # If the response should be streamed, wrap it in a streaming response. An error
             # status keeps its own status and body instead of becoming a 200 event stream.
+            strict_preflight = strict_stream_preflight_active()
+            streamable_types = (
+                ('text/event-stream',)
+                if strict_preflight
+                else ('text/event-stream', 'application/json')
+            )
             if (
                 is_streaming
                 and response.status_code < 400
-                and response.headers.get('content-type', '').startswith(('text/event-stream', 'application/json'))
+                and response.headers.get('content-type', '').startswith(streamable_types)
             ):
                 # Bind the hidden upstream before constructing the lazy body.
                 bind_cancellation(response)
                 streaming_response = Response(
-                    cls._create_streaming_response(response, api_provider),
+                    cls._create_streaming_response(
+                        response,
+                        api_provider,
+                        strict_preflight=strict_preflight,
+                    ),
                     content_type='text/event-stream',
                     headers={
                         'Cache-Control': 'no-cache, no-transform',

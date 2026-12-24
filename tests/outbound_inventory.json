@@ -157,7 +157,7 @@
   "routes/auto_routes.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "df54275ffb4b076ce9696960e025f8697cccace8b87bc91deac327d4e9b84e6f"
+    "sha256": "3f15aedea530a451daf9c89d28cda9087a2b57f889382a32c2d94270b7608da5"
   },
   "routes/cascade_deadline.py": {
     "kind": "non-provider",
@@ -1237,7 +1237,7 @@
   "services/proxy_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "3afa672d3710422437638b2cb68e17a31d7cba9213ad63b64d976978d9bce164"
+    "sha256": "d85d0a8cfb95e79e174f14b1424fdf328f97f34db9aa0899f02bfea2f2225f81"
   },
   "services/rate_limit_d1.py": {
     "kind": "non-provider",
@@ -1407,7 +1407,7 @@
   "services/stream_preflight.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "f5afb2b2150c8048e45d9d008042fdf9d1ddd7bc33117681508d0768d067011a"
+    "sha256": "e834496a6263f77817351ca7032082938bed073ba6a9b752b90608a84f6a38ab"
   },
   "services/telemetry_export.py": {
     "kind": "non-provider",
@@ -1467,7 +1467,7 @@
   "services/upstream_transport.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "2cbca089d5fdbe7305cc0f049e3c4a747c2d5601e63c8268da6e1ad994b6020f"
+    "sha256": "f87d383dca11db9310e3eac7660aed43f78b3ed5c6f50d42c8d36929044fe403"
   },
   "services/usage_ledger.py": {
     "kind": "non-provider",

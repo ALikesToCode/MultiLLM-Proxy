@@ -154,3 +154,6 @@ output/playwright/
 
 # Temporary deployment configuration (build arguments only).
 .release-wrangler-*
+
+# Raw benchmark timings are machine-specific and large
+benchmarks/*_mock_results.json
