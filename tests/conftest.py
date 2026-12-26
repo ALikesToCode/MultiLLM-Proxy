@@ -41,6 +41,17 @@ def _fresh_public_capability_cache():
 
 
 @pytest.fixture(autouse=True)
+def _active_nanogpt_subscription(monkeypatch):
+    """The subscription check asks NanoGPT; tests see an active one unless they say otherwise."""
+    from services import nanogpt_subscription
+
+    nanogpt_subscription.reset()
+    monkeypatch.setattr(nanogpt_subscription, "fetch_usage", lambda *args: (200, {"active": True}))
+    yield
+    nanogpt_subscription.reset()
+
+
+@pytest.fixture(autouse=True)
 def _outbound_connections_require_dispatch(monkeypatch):
     """All HTTP clients, including unlisted modules and SDKs, meet this boundary."""
     import socket
