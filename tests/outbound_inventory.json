@@ -372,7 +372,7 @@
   "routes/provider_credentials.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "23ce5ee69f4cd9d6e200f63e32649b9af94ad79c552136a494b9d0ac304186ba"
+    "sha256": "de8861d9eeded838d92c0e196ab79f1038a25211fbd88b905bbe4adc3c43df34"
   },
   "routes/proxy.py": {
     "kind": "guarded",
@@ -1047,7 +1047,7 @@
   "services/nanogpt_subscription.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "ba50ff46dfc795834db44e13c67e4e6755495d90d5b8f06410b288f9b2bd5161"
+    "sha256": "0965ee289a45c3501fc80a655b2a150c49ea4523bd997cf388a54160aab14ec1"
   },
   "services/native_token_count.py": {
     "kind": "guarded",

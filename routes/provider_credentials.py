@@ -1,12 +1,13 @@
 """Credential selection and conservative rotation for unified provider routes."""
 
 import requests
-from flask import Response
+from flask import Response, g
 
 from error_handlers import APIError
 from services import nanogpt_subscription
 from services.credential_context import observation_context, selection_context
 from services.credential_pool import is_key_rejection
+from services.key_data_guards import has_data_controls
 from services.model_cooldown import ModelCooldownCapacity, ModelCooldownExhausted
 from providers.nanogpt import is_nanogpt_paygo_rejection, nanogpt_subscription_only
 from routes.auto_routes import AutoRouteCandidateUnavailable
@@ -23,7 +24,10 @@ def _provider_token(app, auth_service_cls, proxy_service_cls, provider: str, *, 
         token = auth_service_cls.get_google_token()
     elif provider == "nanogpt":
         keys = auth_service_cls.get_api_keys("nanogpt")
-        if keys and nanogpt_subscription_only(app.config):
+        # Dispatch replaces the key of a caller with data controls, so its check would
+        # describe another key.
+        controlled = has_data_controls(getattr(g, "authenticated_user", None) or {})
+        if keys and not controlled and nanogpt_subscription_only(app.config):
             keys = nanogpt_subscription.usable_keys(keys, lambda api_key: nanogpt_subscription.fetch_usage(
                 app.config["NANOGPT_SUBSCRIPTION_BASE_URL"],
                 api_key,
