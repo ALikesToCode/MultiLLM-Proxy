@@ -1607,7 +1607,7 @@
   "worker/build-id.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "86db9db242fbcdc3cc98ff2b5e87bc16dcd3f67d3db0604e102815e4f56dbc19"
+    "sha256": "3f187f55a86a64c8b9dff2b84c0828cf3d3e6e7b538b79364c5f72090ebfcf24"
   },
   "worker/canary-assignment.mjs": {
     "kind": "non-provider",
