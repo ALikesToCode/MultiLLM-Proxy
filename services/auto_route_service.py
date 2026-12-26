@@ -46,6 +46,12 @@ DEFAULT_AUTO_ROUTES = {
         "coralbricks:amazon-ergo-1.0-value",
         "nanogpt:amazon/ergo-1.0",
     ),
+    # Lorefold's backup writer: Kimi K3.1 Pro abliterated on NanoGPT, and the uncensored
+    # DeepSeek on CoralBricks while NanoGPT's subscription is inactive or used up.
+    "auto:kimi-k3.1-pro-abliterated": (
+        "nanogpt:yetalabs/kimi-k3.1-pro-abliterated",
+        "coralbricks:deepseek-v4.1-flash-abliterated-value",
+    ),
     # GPT-6.1 Sol cheapest first: Codex Everywhere Plus (0.03x OpenAI), then Pro (0.05x). Each
     # pool also rotates to its spare key. Seeded routes never use OpenRouter.
     "auto:gpt-6.1": (

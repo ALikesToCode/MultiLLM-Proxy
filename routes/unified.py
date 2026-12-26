@@ -283,6 +283,7 @@ def validate_unified_chat_target(
         raise APIError(f"Auto route not found: {model_id}", status_code=404)
     from services.key_data_guards import eligible_models
     eligible = eligible_models(route.candidates, getattr(g, "authenticated_user", None) or {})
+    cooling: ModelCooldownExhausted | None = None
     for candidate in eligible:
         try:
             _validate_direct_chat_target(
@@ -292,10 +293,15 @@ def validate_unified_chat_target(
                 candidate,
             )
             return "auto"
-        except (ModelCooldownExhausted, ModelCooldownCapacity):
+        except ModelCooldownCapacity:
             raise
+        except ModelCooldownExhausted as error:
+            # This candidate rests; the next one may still serve the request.
+            cooling = cooling or error
         except (APIError, ValueError):
             continue
+    if cooling is not None:
+        raise cooling
     raise APIError(
         f"No configured provider is available for auto route: {route.id}",
         status_code=503,

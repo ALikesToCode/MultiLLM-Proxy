@@ -35,11 +35,12 @@ class CoralBricksProviderTest(unittest.TestCase):
         self.assertIsNotNone(
             ModelRegistry.get_model("coralbricks:amazon-ergo-1.0-value", Config.API_BASE_URLS))
 
-    def test_only_the_ergo_route_uses_the_single_slot(self):
+    def test_only_the_roleplay_routes_use_the_single_slot(self):
         self.assertEqual(DEFAULT_AUTO_ROUTES["auto:ergo-1.0"],
                          ("coralbricks:amazon-ergo-1.0-value", "nanogpt:amazon/ergo-1.0"))
         self.assertEqual([route for route, models in DEFAULT_AUTO_ROUTES.items()
-                          if any(model.startswith("coralbricks:") for model in models)], ["auto:ergo-1.0"])
+                          if any(model.startswith("coralbricks:") for model in models)],
+                         ["auto:ergo-1.0", "auto:kimi-k3.1-pro-abliterated"])
 
 
 class CoralBricksRouteTest(UnifiedApiTestCase):
