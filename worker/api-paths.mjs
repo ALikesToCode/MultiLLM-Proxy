@@ -31,6 +31,7 @@ const API_ROUTE_PREFIXES = new Set([
   "sambanova",
   "scaleway",
   "spur",
+  "coralbricks",
   "together",
   "v1",
   "xai",

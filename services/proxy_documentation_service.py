@@ -43,6 +43,7 @@ PROVIDER_DISPLAY_NAMES = {
     "palm": "PaLM",
     "sambanova": "SambaNova",
     "spur": "SPUR Compute",
+    "coralbricks": "CoralBricks",
     "scaleway": "Scaleway",
     "together": "Together AI",
     "xai": "xAI",

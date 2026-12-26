@@ -10,6 +10,8 @@ Startup seeds these routes:
 - `auto:glm-5.2`: `nanogpt:zai-org/glm-5.2:thinking`, `opencode:glm-5.2`,
   `navyai:glm-5.2`
 - `auto:glm-5.3`: `cline-pass:cline-pass/glm-5.3`, `nanogpt:z-ai/glm-5.3`
+- `auto:ergo-1.0`: `coralbricks:amazon-ergo-1.0-value`, `nanogpt:amazon/ergo-1.0` (CoralBricks' flat-price
+  subscription takes one request at a time and answers an overlapping one with a 429)
 - `auto:gpt-6.1`: `ce-gpt-plus:gpt-6.1-sol`, `ce-gpt-pro:gpt-6.1-sol` (cheapest first; each
   pool also tries its spare key)
 - The image, speech, transcription and video routes in

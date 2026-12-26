@@ -463,6 +463,25 @@ PROVIDER_DETAILS = {
         },
         'default_model': 'spur-glm-5-3'
     },
+    'coralbricks': {
+        'description': 'CoralBricks subscription, an OpenAI-compatible API at https://inference.coralbricks.ai/v1; one request at a time; models such as amazon-ergo-1.0-value (1M context)',
+        'endpoints': [
+            {
+                'url': '/models',
+                'curl': 'curl -X GET "$PROXY_BASE_URL/coralbricks/models" -H "Authorization: Bearer $ADMIN_API_KEY"'
+            },
+            {
+                'url': '/chat/completions',
+                'curl': 'curl -X POST "$PROXY_BASE_URL/coralbricks/chat/completions" -H "Authorization: Bearer $ADMIN_API_KEY" -H "Content-Type: application/json" -d "{\\"model\\": \\"amazon-ergo-1.0-value\\", \\"messages\\": [{\\"role\\": \\"user\\", \\"content\\": \\"Hello!\\"}]}"'
+            }
+        ],
+        'supported_features': {
+            'streaming': True,
+            'function_calling': True,
+            'model_discovery': True
+        },
+        'default_model': 'amazon-ergo-1.0-value'
+    },
     'aihubmix': {
         'description': 'AIHubMix OpenAI-compatible gateway with a seeded free-model catalog and GPT Image, Gemini image, and Doubao Seedream generation',
         'endpoints': [

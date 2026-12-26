@@ -12,6 +12,7 @@ from providers.cline_pass import CLINE_API_BASE_URL
 from providers.codex_everywhere import codex_everywhere_base_urls
 from providers.image_relays import image_relay_base_urls
 from providers.local_inference import local_inference_base_urls
+from providers.coralbricks import CORALBRICKS_API_BASE_URL
 from providers.nanogpt import nanogpt_text_base_url
 from providers.openai_grant import OPENAI_GRANT_API_BASE_URL
 from providers.smallest import SMALLEST_API_BASE_URL
@@ -214,6 +215,7 @@ class Config:
         'kimi-code': 'https://api.kimi.com/coding/v1',
         'cline-pass': CLINE_API_BASE_URL,
         'spur': SPUR_API_BASE_URL,
+        'coralbricks': CORALBRICKS_API_BASE_URL,
         'palm': 'https://generativelanguage.googleapis.com/v1beta',
         'nineteen': 'https://api.nineteen.ai',
         'chutes': 'https://llm.chutes.ai',
@@ -249,6 +251,7 @@ class Config:
         'codex-easy': (5, 600),  # Codex Easy supports long-running Responses API agent requests
         'kimi-code': (5, 600),  # Kimi Code supports long-running agent and tool requests
         'cline-pass': (5, 600),  # ClinePass serves long-running coding-agent requests
+        'coralbricks': (5, 600),  # Value requests may queue for 2 minutes before the first token
         'spur': (5, 600),  # SPUR's GLM-5.3 serves 1M-token agent contexts
         'palm': (10, 120),  # PaLM API can be slow to respond
         'nineteen': (5, 120),
@@ -284,6 +287,7 @@ class Config:
         'navyai': {'max_retries': 3, 'backoff_factor': 1},
         'cline-pass': {'max_retries': 3, 'backoff_factor': 1},
         'spur': {'max_retries': 3, 'backoff_factor': 1},
+        'coralbricks': {'max_retries': 3, 'backoff_factor': 1},
         'palm': {'max_retries': 5, 'backoff_factor': 2},  # More retries for PaLM API
         'nineteen': {'max_retries': 3, 'backoff_factor': 1},
         'chutes': {'max_retries': 3, 'backoff_factor': 1},
