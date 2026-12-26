@@ -63,14 +63,21 @@ OPERATIONS = {
                             (5, 120)),
     # Voicing 4,096 characters can take Gemini several minutes.
     "speech": Operation("speech", "auto:tts", "v1/audio/speech",
-                        frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare", "smallest"}),
+                        frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare", "smallest",
+                                   "coralbricks"}),
                         frozenset({"@cf/deepgram/aura-2-en"}), (5, 300)),
     "transcriptions": Operation("transcriptions", "auto:stt", "v1/audio/transcriptions",
-                                frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare"}),
+                                frozenset({"openai", "nanogpt", "navyai", "together", "gemini", "cloudflare",
+                                           "coralbricks"}),
                                 frozenset({"@cf/openai/whisper-large-v3-turbo"}), (5, 600)),
 }
-# Gemini serves OpenAI-compatible embeddings under its /openai prefix.
-_UPSTREAM_PATHS = {("gemini", "embeddings"): "openai/embeddings"}
+# Gemini serves OpenAI-compatible embeddings under its /openai prefix, and CoralBricks'
+# base URL already ends in /v1.
+_UPSTREAM_PATHS = {
+    ("gemini", "embeddings"): "openai/embeddings",
+    ("coralbricks", "speech"): "audio/speech",
+    ("coralbricks", "transcriptions"): "audio/transcriptions",
+}
 _GEMINI_MODELS = {"speech": gemini_audio.SPEECH_MODEL, "transcriptions": gemini_audio.TRANSCRIBE_MODEL}
 # Aura speaks English only, so text in another script goes to a multilingual model.
 _ENGLISH_ONLY_SPEECH = frozenset({"@cf/deepgram/aura-2-en"})

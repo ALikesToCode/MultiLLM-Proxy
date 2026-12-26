@@ -272,6 +272,9 @@ CLINE_API_KEY=your-cline-api-key
 # SPUR Compute (OpenAI-compatible, hosted in Canada; key from ai.spuric.com)
 SPUR_API_KEY=your-spur-api-key
 
+# CoralBricks subscription (OpenAI-compatible, one request at a time; key from coralbricks.ai)
+CORALBRICKS_API_KEY=your-coralbricks-subscription-key
+
 # smallest.ai Waves text-to-speech (first on auto:tts; key from app.smallest.ai)
 SMALLEST_API_KEY=your-smallest-api-key
 
@@ -376,6 +379,14 @@ SPUR Compute models use SPUR's own IDs: `spur:spur-glm-5-3` on the unified API, 
 `spur-glm-5-3` on `/spur/chat/completions` (the proxy sends `SPUR_API_KEY` to
 `https://ai.spuric.com/v1`). The catalog refresh reads SPUR's `/v1/models` list once the
 key is set; until then `spur-glm-5-3` is the only listed model.
+
+CoralBricks models use the subscription's own IDs, for example
+`coralbricks:amazon-ergo-1.0-value` or `coralbricks:deepseek-v4.1-flash-value` on the unified
+API. The subscription key takes one request at a time: another waits up to 5 seconds, then gets
+a 429. `auto:ergo-1.0` asks CoralBricks first and NanoGPT when that slot is busy. Speech
+(`coralbricks:qwen3-tts-value`, voices such as `default` or `serena`) and transcription
+(`coralbricks:whisper-large-v3-turbo-value`) use the same slot, so no automatic audio route
+includes them.
 
 Each provider is accessible through their respective endpoints:
 

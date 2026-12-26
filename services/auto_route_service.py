@@ -40,6 +40,12 @@ DEFAULT_AUTO_ROUTES = {
         "cline-pass:cline-pass/glm-5.3",
         "nanogpt:z-ai/glm-5.3",
     ),
+    # Ergo 1.0 on CoralBricks' flat-price subscription first. It takes one request at a time
+    # and refuses an overlapping one with a 429, which moves the request to NanoGPT.
+    "auto:ergo-1.0": (
+        "coralbricks:amazon-ergo-1.0-value",
+        "nanogpt:amazon/ergo-1.0",
+    ),
     # GPT-6.1 Sol cheapest first: Codex Everywhere Plus (0.03x OpenAI), then Pro (0.05x). Each
     # pool also rotates to its spare key. Seeded routes never use OpenRouter.
     "auto:gpt-6.1": (

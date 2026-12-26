@@ -91,6 +91,11 @@ PROVIDER_SPECS = (
         ProviderCapabilities(supports_tools=True),
     ),
     (
+        "coralbricks",
+        "chat/completions",
+        ProviderCapabilities(supports_tools=True, supports_vision=True, supports_audio=True),
+    ),
+    (
         "gemini",
         "chat/completions",
         ProviderCapabilities(
