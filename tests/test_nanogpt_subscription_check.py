@@ -10,6 +10,8 @@ from services.nanogpt_key_pool import NanoGPTUnifiedKeyPool
 from services.nanogpt_subscription import subscription_serves, usable_keys
 from tests.unified_api_test_case import UnifiedApiTestCase
 
+# conftest.py replaces the function on the module for each test.
+REAL_FETCH = nanogpt_subscription.fetch_usage
 ROUTE = "auto:kimi-k3.1-pro-abliterated"
 KIMI, DEEPSEEK = DEFAULT_AUTO_ROUTES[ROUTE]
 # NanoGPT's answer for an unpaid subscription on 2026-12-26, shortened.
@@ -45,6 +47,35 @@ def test_a_failed_check_keeps_the_key():
         raise requests.ConnectionError("down")
 
     assert usable_keys(["k"], fetch, now=1000) == ["k"]
+
+
+def test_requests_during_a_check_use_the_last_answer():
+    calls = []
+
+    def fetch(key):
+        calls.append(key)
+        # A second request arrives while this check is waiting for NanoGPT.
+        assert usable_keys(["k"], fetch, now=1000) == ["k"]
+        return 200, UNPAID
+
+    assert usable_keys(["k"], fetch, now=1000) == []
+    assert calls == ["k"]
+
+
+def test_the_check_keeps_to_the_request_deadline(monkeypatch):
+    seen = {}
+
+    def send(*args, **options):
+        seen.update(options)
+        response = requests.Response()
+        response.status_code = 500
+        response._content, response._content_consumed = b"", True
+        return response
+
+    monkeypatch.setattr(nanogpt_subscription, "provider_http", send)
+    monkeypatch.setattr(nanogpt_subscription, "bounded_timeout", lambda timeout: (0.1, 0.1))
+    assert REAL_FETCH("https://nano-gpt.com/api/subscription", "k", 5) == (500, None)
+    assert seen["timeout"] == (0.1, 0.1)
 
 
 class KimiRouteTest(UnifiedApiTestCase):
@@ -85,6 +116,12 @@ class KimiRouteTest(UnifiedApiTestCase):
             response, sent = self._chat(KIMI, [])
         self.assertEqual((response.status_code, sent), (503, 0))
         self.assertEqual(response.get_json()["error"], "provider_subscription_inactive")
+
+    def test_a_caller_with_data_controls_skips_the_check(self):
+        with patch("routes.provider_credentials.has_data_controls", return_value=True), \
+             patch.object(nanogpt_subscription, "fetch_usage") as fetch:
+            self._chat(ROUTE, [self._chat_response("Hi")])
+        fetch.assert_not_called()
 
     def _assert_a_resting_key_is_skipped(self, status):
         refused = self._chat_response()

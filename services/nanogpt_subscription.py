@@ -14,10 +14,13 @@ from typing import Any
 
 import requests
 
+from services.generation_deadline import bounded_timeout
 from services.provider_dispatch import provider_http
 
 logger = logging.getLogger(__name__)
 CHECK_TTL_SECONDS = 60
+# While one request asks, the others go by the last answer instead of asking too.
+CHECK_IN_FLIGHT_SECONDS = 15
 _lock = threading.Lock()
 _verdicts: dict[str, tuple[bool, float]] = {}
 
@@ -28,7 +31,7 @@ def fetch_usage(base_url: str, api_key: str, timeout_seconds: int) -> tuple[int,
         response = provider_http(
             "nanogpt", "GET", f"{base_url.rstrip('/')}/v1/usage", transport=session.request,
             headers={"Accept": "application/json", "Authorization": f"Bearer {api_key}", "X-Api-Key": api_key},
-            timeout=(5, max(1, timeout_seconds)),
+            timeout=bounded_timeout((5, max(1, timeout_seconds))),
         )
         try:
             return response.status_code, response.json() if response.status_code == 200 else None
@@ -58,7 +61,10 @@ def usable_keys(
     for key in keys:
         with _lock:
             verdict, until = _verdicts.get(key, (True, 0.0))
-        if until <= now:
+            expired = until <= now
+            if expired:
+                _verdicts[key] = (verdict, now + CHECK_IN_FLIGHT_SECONDS)
+        if expired:
             try:
                 verdict = subscription_serves(*fetch(key))
             except (OSError, RuntimeError, TypeError, ValueError) as error:
