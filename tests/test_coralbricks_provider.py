@@ -52,11 +52,11 @@ class CoralBricksRouteTest(UnifiedApiTestCase):
     def _url(call):
         return call.kwargs.get("url") or call.args[1]
 
-    def _chat(self, model, responses):
+    def _chat(self, model, responses, **fields):
         with patch("requests.sessions.Session.request", side_effect=responses) as send:
             response = self.client.post(
                 "/v1/chat/completions", headers=self.headers,
-                json={"model": model, "messages": [{"role": "user", "content": "Hello"}]})
+                json={"model": model, "messages": [{"role": "user", "content": "Hello"}], **fields})
         return response, [call for call in send.call_args_list if self._url(call).endswith("/chat/completions")]
 
     @staticmethod
@@ -86,6 +86,12 @@ class CoralBricksRouteTest(UnifiedApiTestCase):
             self.assertEqual(response.headers["X-MultiLLM-Auto-Selected-Model"], "nanogpt:amazon/ergo-1.0")
             self.assertEqual(self._url(calls[0]), f"{BASE}/chat/completions")
             self.assertIn("nano-gpt", self._url(calls[1]))
+
+    def test_the_ergo_route_accepts_long_answers(self):
+        response, calls = self._chat("auto:ergo-1.0", [self._chat_response("Hi")], max_tokens=32_768)
+
+        self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
+        self.assertEqual(json.loads(calls[0].kwargs["data"])["max_tokens"], 32_768)
 
     def test_audio_paths_do_not_repeat_v1(self):
         audio = requests.Response()

@@ -1277,7 +1277,7 @@
   "services/rate_limit_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "eafaca2f1ac7c304a12380cbf0f348ccfd8a35467ff3d9d94115feae15c0053b"
+    "sha256": "4dae14bde3cdf2301c62ae24d442f4cab684b22c397e6c0482c89a6aac49a8e9"
   },
   "services/reasoning_policy.py": {
     "kind": "guarded",
@@ -1607,7 +1607,7 @@
   "worker/build-id.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "3f187f55a86a64c8b9dff2b84c0828cf3d3e6e7b538b79364c5f72090ebfcf24"
+    "sha256": "86db9db242fbcdc3cc98ff2b5e87bc16dcd3f67d3db0604e102815e4f56dbc19"
   },
   "worker/canary-assignment.mjs": {
     "kind": "non-provider",
