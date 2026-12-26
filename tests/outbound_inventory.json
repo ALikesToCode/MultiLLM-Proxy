@@ -12,7 +12,7 @@
   "config.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "a1c2df971be1fc041b4be7e0ad763f117f8a46d26baa16cfc60b62cee486bb1d"
+    "sha256": "6227bdbddf25dab451a9fa9f1f5c63cc9fc477f1c03429550ebcdd7e125d9255"
   },
   "env_loader.py": {
     "kind": "non-provider",
@@ -63,6 +63,11 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "a1c14b9b39c3e65e3583766d98375031a923d312284b6f33da7f213a0c3d0787"
+  },
+  "providers/coralbricks.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "6c29924d21631774d8251e8196cf4b56bada8d49ba15f01212730ced1d24d61f"
   },
   "providers/gpt_image_moderation.py": {
     "kind": "non-provider",
@@ -117,7 +122,7 @@
   "providers/registry.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "15e721d4c118c9fa37a89a03c9be1938708e4400d427850ba6a1464b9e460bed"
+    "sha256": "1fc2636a5863d805610cce05641ef1ced00e5646a4118d2cebab6276b64775fe"
   },
   "providers/smallest.py": {
     "kind": "non-provider",
@@ -132,7 +137,7 @@
   "proxy.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "e40451868074e56071962b07ad8f650d5e55d395ba40a6fdb2541a343e627c79"
+    "sha256": "93c13ecf6bf1b0a9e38a843b447ad58c6e51f13aed7488dee9b6167a791ac415"
   },
   "request_validation.py": {
     "kind": "non-provider",
@@ -294,6 +299,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "0f378fdaf735e7794496b4bc57d1d7815755cdce857936f60f84674a822496d7"
   },
+  "routes/lean.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "425514a91851a5a4a209b3abe50bff97085630cebafa606c92b43f11929f0b23"
+  },
   "routes/media.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -302,7 +312,7 @@
   "routes/media_audio.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "5222c91b6a9b4fd9b068ecc2a9042c38ffcb5951b36b5d850461160b84cb6638"
+    "sha256": "bad551cfd05cc3d667b34777a34dd903f153364ba949c0ad3d88f6add9e93a24"
   },
   "routes/media_batches.py": {
     "kind": "non-provider",
@@ -484,6 +494,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "b003b9c3bebaa1234b03ee956ddd21baf1a9f255f9d73d3278c96dcf71811443"
   },
+  "services/advisor_tool.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "96fcafc3b55496478fa641b97ee179ac7937dba4ed5d90946223e20c3870c5a9"
+  },
   "services/agent_setup_prompt.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -512,7 +527,7 @@
   "services/auth_service.py": {
     "kind": "non-provider",
     "reason": "OAuth credential refresh authenticates the operator; provider generation is separately admitted.",
-    "sha256": "69518404962d33241ac211d54a01cbddabc16e0b10f30874b55b8c06f520e0ef"
+    "sha256": "b417b5d0cfb5b4dc0b9cba9edf52321bdb286ecec1e50ea4aa065b42e281312f"
   },
   "services/auto_route_d1.py": {
     "kind": "non-provider",
@@ -522,7 +537,7 @@
   "services/auto_route_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "d9528e27e72787da1cb656bddb68c85e705c31e57c1b25956db60c68bb953a7f"
+    "sha256": "15485e6201df0d8c448cc63770af220010b0980cd7a87c1b104123dcdf72bfda"
   },
   "services/bandit_recommendations.py": {
     "kind": "non-provider",
@@ -814,11 +829,6 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "614989f3511b3b87269fa3718239de661eea34c95adab156f90f6044549aedd2"
   },
-  "services/latest_models.py": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "2083a39d40629b02ed0d9305107b2f2b1a5084155e5a5441b5ed3cf3ffdf14f8"
-  },
   "services/intelligence_anthropic.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -857,7 +867,7 @@
   "services/intelligence_policy.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "5f087a907cef40de6d47da0cee1fb28c13797ae4522ddd9afb5c6394eda98ca1"
+    "sha256": "3d478fe21536807aa6a7ee4ef28e6b9ebd748ab38a9c779c65cdf0a3f066be3e"
   },
   "services/intelligence_route_policy.py": {
     "kind": "non-provider",
@@ -894,6 +904,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "3d4b04334ba19c75a2921ebb93323a826e2c3d745e0bb3141f3d55108be06d25"
   },
+  "services/key_controls_capability.py": {
+    "kind": "internal",
+    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
+    "sha256": "8b68cc533d11a40d9a4477ab2c73f984cd7c96d30ce993918c4f26d765b80b2f"
+  },
   "services/key_data_guards.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -918,6 +933,16 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "6cc84ea11dd2a034cda5a0735af7a08261a140144895ba535e8a14171aadf197"
+  },
+  "services/latest_models.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "2083a39d40629b02ed0d9305107b2f2b1a5084155e5a5441b5ed3cf3ffdf14f8"
+  },
+  "services/lean_mode.py": {
+    "kind": "guarded",
+    "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
+    "sha256": "2347be66d441dab1b8e5e432af528d33e348c7c257d36d86fd02eb713a711798"
   },
   "services/learned_cooldown.py": {
     "kind": "non-provider",
@@ -1002,7 +1027,7 @@
   "services/model_registry.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "f150b5dc9be2fea134f7043bc52fb479c55e7b0965a372a665a69e72da8d2db7"
+    "sha256": "69aa3353a10f4070a2ac1c29d099e9214088a2eb7bc8d218842dd4b80af2a806"
   },
   "services/moderation_input.py": {
     "kind": "guarded",
@@ -1054,6 +1079,11 @@
     "reason": "Payment checkout control API, not inference.",
     "sha256": "b8ed7c0d67fb2d1d0341fbc56cef18e03c92098ad9abd83b2b53a5322f8c5da8"
   },
+  "services/peer_capability.py": {
+    "kind": "internal",
+    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
+    "sha256": "d1e05e277f9d765aa5ae5a75f5a5ac1148db5dbaf3aedf245dbb5037f6d49441"
+  },
   "services/pii_redaction.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -1074,6 +1104,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "455a1428798977d982b96f8d9a7cb4d66c80f2ca19f9e4c4d6f0e0dcc09d64a1"
   },
+  "services/price_tiers.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "dddad9d81e114d42b0c67abfec9e38467dcec13c73904aaddb652546c2dfa88e"
+  },
   "services/probe_cost_forecast.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -1088,11 +1123,6 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "0b6ba053a2c58e8fa0fbbe50a3315042b371da126de935f58ff0d0fc0519cb1d"
-  },
-  "services/price_tiers.py": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "dddad9d81e114d42b0c67abfec9e38467dcec13c73904aaddb652546c2dfa88e"
   },
   "services/prompt_cache_cost.py": {
     "kind": "non-provider",
@@ -1197,7 +1227,7 @@
   "services/provider_catalog_service.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "dd987a6ee00a9b6ac4a09cd06cdeebfb9abbbdc416f22cebb21571eb8cdd1ffb"
+    "sha256": "28960732199ec15f600528ab285e9f4a1b69b2105c4db991f5ffe67df40cdf5f"
   },
   "services/provider_credentials.py": {
     "kind": "guarded",
@@ -1232,7 +1262,7 @@
   "services/proxy_documentation_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "40cd0638d5f01399c00ce3fb454192d1c6f11e426729be0e51c67e467b9230eb"
+    "sha256": "51c2f390bd9a721f7f142617e53e39f01a273584532288703c7286bbc56b80fe"
   },
   "services/proxy_service.py": {
     "kind": "guarded",
@@ -1247,7 +1277,7 @@
   "services/rate_limit_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "5d19221279ef62c80ba8cd1441e50a87fa295ff832a198b67880b9ff2bb484e6"
+    "sha256": "4dae14bde3cdf2301c62ae24d442f4cab684b22c397e6c0482c89a6aac49a8e9"
   },
   "services/reasoning_policy.py": {
     "kind": "guarded",
@@ -1469,6 +1499,11 @@
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
     "sha256": "f87d383dca11db9310e3eac7660aed43f78b3ed5c6f50d42c8d36929044fe403"
   },
+  "services/usage_iterations.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "62ef3070b0e0690990ae969af1c62c47f08ad3192a757860f8fd9f0d3bd63136"
+  },
   "services/usage_ledger.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -1547,12 +1582,12 @@
   "worker/alert-delivery.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "434fc07426f6a2fc8b84118c9d17ccaae50141b626d11a715e6ed40bd9ab2ca9"
+    "sha256": "b6628af1deb72da2cfb7d40ba81a4fe936c5657524bcd5136715266d0bb53dbd"
   },
   "worker/api-paths.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "39788700ef5c54d4260e78a0c6997ad11203b55db96e38960179c0b071a1b5d9"
+    "sha256": "9f87199c1194c754a576f866e299941d47c96a1684e9cd6c0f239c73914ec4d8"
   },
   "worker/auto-routes-d1.mjs": {
     "kind": "non-provider",
@@ -1602,7 +1637,7 @@
   "worker/container-env.mjs": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "60f32a075fc280130a13e0840d054c6c2f8df03b0901305929e78fe8180746c9"
+    "sha256": "701bd4ef4be75c1e46a015e0938ca3132ff54350f5b08af1a89eb70a5155a97a"
   },
   "worker/context-canary.mjs": {
     "kind": "non-provider",
@@ -1728,6 +1763,11 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "b9b8a35c3f764ebbd2f00a52e3845064457c8d588b0576827e75f4ec2f2c4a54"
+  },
+  "worker/key-controls-capability.mjs": {
+    "kind": "internal",
+    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
+    "sha256": "90591998960f0ac17f898e7be64b18bad6d0429d666c27894bbab3e42aae6925"
   },
   "worker/key-data-guards.mjs": {
     "kind": "non-provider",
@@ -1984,6 +2024,11 @@
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "b60fa2f0641f3bf08d9206585527ee4e61e5a6793f2f41cc46443139e3682dde"
   },
+  "worker/legacy-binding-policy.mjs": {
+    "kind": "internal",
+    "reason": "Content-free capability probe of the actual fenced expansion Container before legacy private dispatch.",
+    "sha256": "1bc8f20ae715d46ceed6a32d90d549688d9479ee87fe25a110235d03c390059e"
+  },
   "worker/log.mjs": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
@@ -2053,6 +2098,16 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "9a952e1abf42772625faf313ac16cb13bb87e8aa84e1cbb29214f5b532500659"
+  },
+  "worker/peer-capability.mjs": {
+    "kind": "internal",
+    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
+    "sha256": "2bc4b2e584c7ff329c415869dfa0442211bb5743590c4b97f13f76730cb6ef85"
+  },
+  "worker/peer-controls.mjs": {
+    "kind": "internal",
+    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
+    "sha256": "fe3e617eb061d5219a82e571c77cba9b235b9be1f2ee0f7d1c68962528ae03a2"
   },
   "worker/pii-redaction.mjs": {
     "kind": "non-provider",
@@ -2188,6 +2243,11 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "af6e3d57a05edabfa704602c00b3d8e3e258a93462c19f88286127bfd86f494e"
+  },
+  "worker/roleplay/handoff.mjs": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "f681974644eb5340debf6d4c0b072bb8dfd5ffcad18a652611d9bdf888d595c3"
   },
   "worker/roleplay/history-reconciliation.mjs": {
     "kind": "non-provider",
@@ -2453,60 +2513,5 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "f07b32f2824b0b30479f475d276816223b4d4486fff067503c3ce054042e9053"
-  },
-  "services/peer_capability.py": {
-    "kind": "internal",
-    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
-    "sha256": "d1e05e277f9d765aa5ae5a75f5a5ac1148db5dbaf3aedf245dbb5037f6d49441"
-  },
-  "services/key_controls_capability.py": {
-    "kind": "internal",
-    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
-    "sha256": "8b68cc533d11a40d9a4477ab2c73f984cd7c96d30ce993918c4f26d765b80b2f"
-  },
-  "worker/peer-capability.mjs": {
-    "kind": "internal",
-    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
-    "sha256": "2bc4b2e584c7ff329c415869dfa0442211bb5743590c4b97f13f76730cb6ef85"
-  },
-  "worker/peer-controls.mjs": {
-    "kind": "internal",
-    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
-    "sha256": "fe3e617eb061d5219a82e571c77cba9b235b9be1f2ee0f7d1c68962528ae03a2"
-  },
-  "worker/key-controls-capability.mjs": {
-    "kind": "internal",
-    "reason": "Capability negotiation and current-policy admission before controlled delegation.",
-    "sha256": "90591998960f0ac17f898e7be64b18bad6d0429d666c27894bbab3e42aae6925"
-  },
-  "worker/legacy-binding-policy.mjs": {
-    "kind": "internal",
-    "reason": "Content-free capability probe of the actual fenced expansion Container before legacy private dispatch.",
-    "sha256": "1bc8f20ae715d46ceed6a32d90d549688d9479ee87fe25a110235d03c390059e"
-  },
-  "worker/roleplay/handoff.mjs": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "f681974644eb5340debf6d4c0b072bb8dfd5ffcad18a652611d9bdf888d595c3"
-  },
-  "routes/lean.py": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "425514a91851a5a4a209b3abe50bff97085630cebafa606c92b43f11929f0b23"
-  },
-  "services/lean_mode.py": {
-    "kind": "guarded",
-    "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "2347be66d441dab1b8e5e432af528d33e348c7c257d36d86fd02eb713a711798"
-  },
-  "services/advisor_tool.py": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "96fcafc3b55496478fa641b97ee179ac7937dba4ed5d90946223e20c3870c5a9"
-  },
-  "services/usage_iterations.py": {
-    "kind": "non-provider",
-    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "62ef3070b0e0690990ae969af1c62c47f08ad3192a757860f8fd9f0d3bd63136"
   }
 }

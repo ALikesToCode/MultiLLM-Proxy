@@ -629,6 +629,7 @@ class AuthService:
             "kimi-code",
             "cline-pass",
             "spur",
+            "coralbricks",
             "palm",
             "together",
             "nineteen",

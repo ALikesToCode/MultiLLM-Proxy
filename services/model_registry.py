@@ -13,6 +13,7 @@ from providers.base import ModelInfo
 from providers.cline_pass import CLINE_PASS_MODEL_IDS
 from providers.openai_grant import OPENAI_GRANT_MODEL_IDS
 from providers.spur import SPUR_MODEL_IDS
+from providers.coralbricks import CORALBRICKS_MODEL_IDS
 from providers.codex_everywhere import CODEX_EVERYWHERE_PROVIDERS
 from providers.image_relays import image_relay_model_ids
 from providers.local_inference import LOCAL_INFERENCE_PROVIDERS
@@ -67,6 +68,7 @@ DEFAULT_MODEL_IDS = {
     "kimi-code": ["k3"],
     "cline-pass": list(CLINE_PASS_MODEL_IDS),
     "spur": list(SPUR_MODEL_IDS),
+    "coralbricks": list(CORALBRICKS_MODEL_IDS),
     "xai": ["grok-4"],
     "cerebras": ["llama3.1-8b"],
     "azure": ["gpt-4o-mini"],

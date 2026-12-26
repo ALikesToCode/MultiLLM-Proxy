@@ -54,6 +54,7 @@ CHAT_PROVIDERS = frozenset(
         "kimi-code",
         "cline-pass",
         "spur",
+        "coralbricks",
         "gemini",
         "groq",
         "opencode",
