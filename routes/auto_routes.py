@@ -47,8 +47,8 @@ logger = logging.getLogger(__name__)
 class AutoRouteCandidateUnavailable(APIError):
     """Signal a pre-generation candidate failure that is safe to fail over."""
 
-    def __init__(self, message: str):
-        super().__init__(message, status_code=503)
+    def __init__(self, message: str, payload: dict | None = None):
+        super().__init__(message, status_code=503, payload=payload)
 
 
 def _circuit_is_open(response: Response) -> bool:
@@ -197,6 +197,7 @@ def dispatch_auto_route(
     attempts = 0
     failures: list[tuple[str, str]] = []
     last_failure: Response | None = None
+    cooling: ModelCooldownExhausted | None = None
     last_model = ""
     last_priority = 0
     last_decision = "auto-failover"
@@ -206,8 +207,13 @@ def dispatch_auto_route(
         try:
             validate_candidate(candidate)
             check_deadline()
-        except (ModelCooldownExhausted, ModelCooldownCapacity, GenerationDeadlineExceeded):
+        except (ModelCooldownCapacity, GenerationDeadlineExceeded):
             raise
+        except ModelCooldownExhausted as error:
+            # Every key of this candidate rests; the next candidate may still answer.
+            cooling = cooling or error
+            failures.append((candidate, "cooldown"))
+            continue
         except (APIError, ValueError) as error:
             logger.info(
                 "Skipping unavailable auto route candidate %s (%s)",
@@ -232,6 +238,10 @@ def dispatch_auto_route(
                 route_decision,
             )
             check_response_deadline(response)
+        except ModelCooldownExhausted as error:
+            cooling = cooling or error
+            failures.append((candidate, "cooldown"))
+            continue
         except AutoRouteCandidateUnavailable as error:
             logger.info(
                 "Skipping auto route candidate %s before generation (%s)",
@@ -307,6 +317,8 @@ def dispatch_auto_route(
             failures=[failure for failure in failures if failure[0] != last_model],
             canary=canary,
         )
+    if cooling is not None:
+        raise cooling
     raise APIError(
         f"No configured provider is available for auto route: {route.id}",
         status_code=503,

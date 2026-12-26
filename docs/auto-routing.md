@@ -12,6 +12,9 @@ Startup seeds these routes:
 - `auto:glm-5.3`: `cline-pass:cline-pass/glm-5.3`, `nanogpt:z-ai/glm-5.3`
 - `auto:ergo-1.0`: `coralbricks:amazon-ergo-1.0-value`, `nanogpt:amazon/ergo-1.0` (CoralBricks' flat-price
   subscription takes one request at a time and answers an overlapping one with a 429)
+- `auto:kimi-k3.1-pro-abliterated`: `nanogpt:yetalabs/kimi-k3.1-pro-abliterated`,
+  `coralbricks:deepseek-v4.1-flash-abliterated-value` (a different model, used while NanoGPT
+  cannot serve Kimi)
 - `auto:gpt-6.1`: `ce-gpt-plus:gpt-6.1-sol`, `ce-gpt-pro:gpt-6.1-sol` (cheapest first; each
   pool also tries its spare key)
 - The image, speech, transcription and video routes in
@@ -422,6 +425,16 @@ route advances to the next provider only after NanoGPT's usable keys are
 exhausted. A `5xx` or transport failure is never retried with another NanoGPT
 key; an automatic route may still move to the next provider under the
 [failover boundary](#failover-boundary).
+
+With subscription billing, unified requests first ask NanoGPT's usage endpoint whether
+each key's subscription is active, and keep the answer for a minute. The model catalog
+cannot tell, because it answers an unpaid subscription too. When no key can serve, an
+automatic route goes straight to its next candidate and a direct request gets a 503
+`provider_subscription_inactive`. NanoGPT is used again within a minute of recovering. A check that
+fails to complete changes nothing.
+
+A candidate whose keys are all resting after a refusal is skipped in the same way. Only
+when nothing else can answer does the caller get the 429 with its retry advice.
 
 Direct `/nanogpt/*` routes preserve the raw gateway's single-attempt contract.
 They invalidate a rejected configured key for the next request but return the

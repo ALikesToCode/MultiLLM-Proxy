@@ -4,10 +4,11 @@ import requests
 from flask import Response
 
 from error_handlers import APIError
+from services import nanogpt_subscription
 from services.credential_context import observation_context, selection_context
 from services.credential_pool import is_key_rejection
 from services.model_cooldown import ModelCooldownCapacity, ModelCooldownExhausted
-from providers.nanogpt import is_nanogpt_paygo_rejection
+from providers.nanogpt import is_nanogpt_paygo_rejection, nanogpt_subscription_only
 from routes.auto_routes import AutoRouteCandidateUnavailable
 from services.nanogpt_key_pool import (
     NanoGPTKeyPoolExhausted,
@@ -21,9 +22,21 @@ def _provider_token(app, auth_service_cls, proxy_service_cls, provider: str, *, 
     if provider == "googleai":
         token = auth_service_cls.get_google_token()
     elif provider == "nanogpt":
+        keys = auth_service_cls.get_api_keys("nanogpt")
+        if keys and nanogpt_subscription_only(app.config):
+            keys = nanogpt_subscription.usable_keys(keys, lambda api_key: nanogpt_subscription.fetch_usage(
+                app.config["NANOGPT_SUBSCRIPTION_BASE_URL"],
+                api_key,
+                app.config["NANOGPT_KEY_CHECK_TIMEOUT_SECONDS"],
+            ))
+            if not keys:
+                raise AutoRouteCandidateUnavailable(
+                    "NanoGPT reports that its subscription is not active",
+                    {"error": "provider_subscription_inactive"},
+                )
         try:
             token = NanoGPTKeyPool.select_key(
-                auth_service_cls.get_api_keys("nanogpt"),
+                keys,
                 lambda api_key: proxy_service_cls.probe_nanogpt_key(
                     app.config["API_BASE_URLS"]["nanogpt"],
                     api_key,

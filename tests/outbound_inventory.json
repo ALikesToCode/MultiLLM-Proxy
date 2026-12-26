@@ -162,7 +162,7 @@
   "routes/auto_routes.py": {
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
-    "sha256": "df54275ffb4b076ce9696960e025f8697cccace8b87bc91deac327d4e9b84e6f"
+    "sha256": "0f0c2683fc34bc9dca91811d66087c0f086fbb8e445ccfbc8419e311caa01174"
   },
   "routes/cascade_deadline.py": {
     "kind": "non-provider",
@@ -372,7 +372,7 @@
   "routes/provider_credentials.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "13d312e94c56ab52be80ddd480d83077faa3b1ae89b06c8046af1c72452c43ce"
+    "sha256": "23ce5ee69f4cd9d6e200f63e32649b9af94ad79c552136a494b9d0ac304186ba"
   },
   "routes/proxy.py": {
     "kind": "guarded",
@@ -432,7 +432,7 @@
   "routes/unified.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "9c6519e51a109fd79a8eefbc51261fb297e4123ce20c1e64495e6218cb0bb955"
+    "sha256": "0c24d360daed2de54b4d7bc49b38e94aaa7786591f1fc8f4b31ae934b73e0891"
   },
   "routes/unified_bridge.py": {
     "kind": "non-provider",
@@ -537,7 +537,7 @@
   "services/auto_route_service.py": {
     "kind": "guarded",
     "reason": "Provider adapter, protocol helper or orchestration; delegates network I/O to the guarded provider clients.",
-    "sha256": "15485e6201df0d8c448cc63770af220010b0980cd7a87c1b104123dcdf72bfda"
+    "sha256": "cb3d59cb0599b819985282639e958a6e27f4aa3dfe19ea3f726ce1ac6607bb05"
   },
   "services/bandit_recommendations.py": {
     "kind": "non-provider",
@@ -1043,6 +1043,11 @@
     "kind": "non-provider",
     "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
     "sha256": "2c0015cb90af00adbd074fd85158566afde15e8e142472f4321f0b04ab95f15d"
+  },
+  "services/nanogpt_subscription.py": {
+    "kind": "non-provider",
+    "reason": "Runtime module pinned independently of HTTP client spelling; network attempts require runtime admission.",
+    "sha256": "ba50ff46dfc795834db44e13c67e4e6755495d90d5b8f06410b288f9b2bd5161"
   },
   "services/native_token_count.py": {
     "kind": "guarded",
